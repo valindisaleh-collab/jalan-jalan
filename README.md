@@ -1,20 +1,22 @@
 # Website Travel Creator + Link Affiliate
 
-Website untuk content creator jalan-jalan:
-- **Sudah Dikunjungi**: daftar destinasi yang sudah didatangi (foto, bulan, rating, cerita, link video)
-- **Rekomendasi Destinasi**
-- **Barang Favorit**: produk dari link affiliate (Shopee, Tokopedia, TikTok Shop, Lazada, dll). Ada pencarian dan filter kategori. Klik → diarahkan ke toko online lewat `/go/<id>` (jumlah klik dihitung).
-- **Admin** di `/admin`: tambah/edit/hapus produk (tempel link affiliate → "Ambil info" mencoba isi otomatis nama/gambar/harga), destinasi, dan profil.
+Semua isi website diambil dari **Google Sheet**: profil, destinasi yang sudah dikunjungi, rekomendasi destinasi, dan produk affiliate. Website mengambil ulang data dari Sheet setiap ±1 menit.
 
-## Deploy ke Vercel
-1. Import repo ini di https://vercel.com/new
-2. Di **Settings → Environment Variables** tambahkan `ADMIN_PASSWORD` (password untuk /admin).
-3. Di tab **Storage** → **Create / Marketplace → Upstash for Redis** (gratis) → **Connect** ke project ini.
-4. **Redeploy**. Buka `https://<domain>/admin` untuk mulai isi konten.
+## Setup Google Sheet
+1. Upload `template/template-google-sheet.xlsx` ke Google Drive, buka dengan Google Sheets, lalu **File → Simpan sebagai Google Spreadsheet**.
+2. Klik **Bagikan** → Akses umum: **Siapa saja yang memiliki link** → **Viewer**.
+3. Salin ID Sheet (bagian di antara `/d/` dan `/edit` pada link).
+4. Di Vercel: **Settings → Environment Variables** → `GOOGLE_SHEET_ID` = ID tadi → Redeploy.
+
+## Isi Sheet
+- **Profil**: kolom kiri jangan diubah, isi kolom kanan.
+- **Destinasi**: `Jenis` = `Sudah` atau `Rekomendasi`. Urutan baris = urutan tampil.
+- **Produk**: `Nama` dan `Link Affiliate` wajib. `Toko` boleh kosong (dideteksi dari link).
+- Foto bisa berupa link gambar biasa atau link Google Drive (file harus dibagikan "Siapa saja yang memiliki link").
+- Nama tab (Profil, Destinasi, Produk) dan judul kolom jangan diganti.
 
 ## Jalankan lokal
 ```bash
 npm install
-npm run dev
+GOOGLE_SHEET_ID=xxxx npm run dev
 ```
-Buka http://localhost:3000/admin (password default lokal: `admin123`). Tanpa Redis, data lokal disimpan di `data/db.json`.

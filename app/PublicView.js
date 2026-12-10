@@ -22,8 +22,8 @@ const Icon = {
 
 function fmtDate(d) {
   if (!d) return "";
+  if (!/^\d{4}-\d{1,2}/.test(d)) return d;
   const [y, m] = d.split("-");
-  if (!m) return y;
   const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
   return `${bulan[Number(m) - 1] || ""} ${y}`;
 }
@@ -55,7 +55,7 @@ function DestCard({ d }) {
 function ProductCard({ p }) {
   const color = SHOP_COLORS[p.shop] || SHOP_COLORS.Lainnya;
   return (
-    <a className="prod" href={`/go/${p.id}`} target="_blank" rel="nofollow sponsored noopener">
+    <a className="prod" href={p.url} target="_blank" rel="nofollow sponsored noopener">
       <div className="prod-img">
         {p.image ? <img src={p.image} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = "hidden")} /> : <div className="noimg">🧳</div>}
         <span className="shop-badge" style={{ background: color }}>{p.shop}</span>
@@ -74,9 +74,9 @@ function ProductCard({ p }) {
 
 export default function PublicView({ data }) {
   const { profile, products, destinations } = data;
-  const visited = destinations.filter((d) => d.type === "visited").sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const visited = destinations.filter((d) => d.type === "visited");
   const recommended = destinations.filter((d) => d.type === "recommended");
-  const sortedProducts = [...products].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const sortedProducts = products;
 
   const [tab, setTab] = useState("visited");
   const [q, setQ] = useState("");
@@ -97,6 +97,7 @@ export default function PublicView({ data }) {
 
   return (
     <main>
+      {data.error && <p className="sheet-err">{data.error}</p>}
       <header className="hero" style={{ backgroundImage: `url(${profile.cover})` }}>
         <div className="hero-shade" />
       </header>

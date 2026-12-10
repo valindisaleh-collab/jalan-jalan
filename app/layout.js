@@ -1,5 +1,5 @@
 import "./globals.css";
-import { getData } from "@/lib/store";
+import { getData } from "@/lib/sheet";
 
 export async function generateMetadata() {
   const { profile } = await getData();
