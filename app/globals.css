@@ -233,3 +233,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .btn-link.tt { background: #111; color: #fff; border-color: #111; }
 .btn-link.ig { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); color: #fff; border-color: transparent; }
 .btn-link.yt { background: #ff0000; color: #fff; border-color: #ff0000; }
+.area { display: block; }
+.area:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.area-play { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.15); transition: .15s; }
+.area-play:hover { background: var(--ink); color: #fff; }

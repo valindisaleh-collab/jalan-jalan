@@ -70,8 +70,7 @@ function platform(u) {
 }
 
 function ContentLinks({ links }) {
-  const list = String(links || "").split(/[\s,]+/).filter((u) => /^https?:\/\//i.test(u));
-  return list.map((u, i) => {
+  return linksOf(links).map((u, i) => {
     const p = platform(u);
     return (
       <a key={i} className={`btn-link ${p.cls}`} href={u} target="_blank" rel="noopener noreferrer">
@@ -81,7 +80,7 @@ function ContentLinks({ links }) {
   });
 }
 
-function PlaceCard({ d, by, showWhere }) {
+function PlaceCard({ d, by, showWhere, fallback }) {
   return (
     <article className="place">
       {d.image && <div className="place-img" style={{ backgroundImage: `url(${d.image})` }} />}
@@ -98,29 +97,48 @@ function PlaceCard({ d, by, showWhere }) {
         <Rating n={d.rating} by={by} />
         <div className="place-actions">
           {d.maps && <a className="btn-maps" href={d.maps} target="_blank" rel="noopener noreferrer">{Icon.pin} Buka di Maps</a>}
-          <ContentLinks links={d.link} />
+          <ContentLinks links={linksOf(d.link).length ? d.link : fallback} />
         </div>
       </div>
     </article>
   );
 }
 
-function AreaCard({ title, sub, image, onClick }) {
+const linksOf = (s) => String(s || "").split(/[\s,]+/).filter((u) => /^https?:\/\//i.test(u));
+// Link konten terbaik untuk sekumpulan tempat: utamakan video/reel, kalau tidak ada pakai link apa saja, terakhir profil
+function bestContent(list, fallback) {
+  const all = list.flatMap((x) => linksOf(x.link));
+  return all.find((u) => /\/(video|reel|p|shorts)\/|youtu\.be|watch\?v=/i.test(u)) || all[0] || fallback || "";
+}
+
+function AreaCard({ title, sub, image, onClick, content }) {
   return (
-    <button className="area" onClick={onClick} style={{ backgroundImage: image ? `url(${image})` : undefined }}>
+    <div
+      className="area"
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
+      style={{ backgroundImage: image ? `url(${image})` : undefined }}
+    >
       <span className="area-shade" />
+      {content && (
+        <a className="area-play" href={content} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+          ▶ Lihat konten
+        </a>
+      )}
       <span className="area-text"><b>{title}</b><small>{sub}</small></span>
-    </button>
+    </div>
   );
 }
 
-function DestBrowser({ items, nav, setNav, q, by }) {
+function DestBrowser({ items, nav, setNav, q, by, fallback }) {
   const { country, city, sub } = nav;
   if (q) {
     const t = q.trim().toLowerCase();
     const res = items.filter((d) => `${d.name} ${d.city} ${d.country} ${d.description}`.toLowerCase().includes(t));
     return res.length ? (
-      <div className="place-grid">{res.map((d) => <PlaceCard key={d.id} d={d} by={by} showWhere />)}</div>
+      <div className="place-grid">{res.map((d) => <PlaceCard key={d.id} d={d} by={by} fallback={fallback} showWhere />)}</div>
     ) : <p className="empty">Tidak ada hasil untuk “{q}”.</p>;
   }
   if (!items.length) return <p className="empty">Belum ada destinasi.</p>;
@@ -138,7 +156,7 @@ function DestBrowser({ items, nav, setNav, q, by }) {
       <div className="area-grid">
         {groupBy(items, "country").map(([c, list]) => {
           const nCity = new Set(list.map((x) => x.city)).size;
-          return <AreaCard key={c} title={c} sub={`${nCity} kota · ${list.length} tempat`} image={firstImage(list)} onClick={() => setNav({ country: c })} />;
+          return <AreaCard key={c} title={c} sub={`${nCity} kota · ${list.length} tempat`} image={firstImage(list)} content={bestContent(list, fallback)} onClick={() => setNav({ country: c })} />;
         })}
       </div>
     );
@@ -152,7 +170,7 @@ function DestBrowser({ items, nav, setNav, q, by }) {
         <div className="area-grid">
           {groupBy(inCountry, "city").map(([c, list]) => {
             const k = list.filter((x) => x.category === "kuliner").length;
-            return <AreaCard key={c} title={c} sub={`${k} kuliner · ${list.length - k} wisata`} image={firstImage(list)} onClick={() => setNav({ country, city: c })} />;
+            return <AreaCard key={c} title={c} sub={`${k} kuliner · ${list.length - k} wisata`} image={firstImage(list)} content={bestContent(list, fallback)} onClick={() => setNav({ country, city: c })} />;
           })}
         </div>
       </>
@@ -172,7 +190,7 @@ function DestBrowser({ items, nav, setNav, q, by }) {
         <button className={active === "kuliner" ? "active" : ""} onClick={() => setNav({ country, city, sub: "kuliner" })}>🍜 Kuliner <span>{kuliner.length}</span></button>
       </div>
       {list.length ? (
-        <div className="place-grid">{list.map((d) => <PlaceCard key={d.id} d={d} by={by} />)}</div>
+        <div className="place-grid">{list.map((d) => <PlaceCard key={d.id} d={d} by={by} fallback={fallback} />)}</div>
       ) : <p className="empty">Belum ada {active === "kuliner" ? "kuliner" : "destinasi wisata"} di {city}.</p>}
     </>
   );
@@ -220,6 +238,7 @@ export default function PublicView({ data, map }) {
   const [nav, setNavAll] = useState({ visited: {}, recommended: {} });
   const setNavFor = (key) => (v) => setNavAll((s) => ({ ...s, [key]: v }));
   const by = profile.ratingBy || "Aldo";
+  const fallback = [profile.tiktok, profile.instagram].filter((u) => u && !/^https?:\/\/(www\.)?(tiktok|instagram)\.com\/?$/i.test(u)).join(" ");
 
   const socials = ["instagram", "tiktok", "youtube"].filter((k) => profile[k]);
   const current = TABS.find((t) => t.key === tab);
@@ -292,8 +311,8 @@ export default function PublicView({ data, map }) {
           {q && <button type="button" className="clear" onClick={() => setQ("")} aria-label="Hapus pencarian">×</button>}
         </label>
 
-        {tab === "visited" && <DestBrowser items={visited} nav={nav.visited} setNav={setNavFor("visited")} q={q} by={by} />}
-        {tab === "recommended" && <DestBrowser items={recommended} nav={nav.recommended} setNav={setNavFor("recommended")} q={q} by={by} />}
+        {tab === "visited" && <DestBrowser items={visited} nav={nav.visited} setNav={setNavFor("visited")} q={q} by={by} fallback={fallback} />}
+        {tab === "recommended" && <DestBrowser items={recommended} nav={nav.recommended} setNav={setNavFor("recommended")} q={q} by={by} fallback={fallback} />}
 
         {tab === "products" && (
           <>
