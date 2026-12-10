@@ -61,6 +61,25 @@ function groupBy(list, key) {
   return [...m.entries()];
 }
 
+function platform(u) {
+  if (/tiktok\.com/i.test(u)) return { name: "TikTok", icon: Icon.tiktok, cls: "tt" };
+  if (/instagram\.com/i.test(u)) return { name: "Instagram", icon: Icon.instagram, cls: "ig" };
+  if (/youtu\.?be/i.test(u)) return { name: "YouTube", icon: Icon.youtube, cls: "yt" };
+  return { name: "konten", icon: null, cls: "" };
+}
+
+function ContentLinks({ links }) {
+  const list = String(links || "").split(/[\s,]+/).filter((u) => /^https?:\/\//i.test(u));
+  return list.map((u, i) => {
+    const p = platform(u);
+    return (
+      <a key={i} className={`btn-link ${p.cls}`} href={u} target="_blank" rel="noopener noreferrer">
+        {p.icon}{p.icon ? `Tonton di ${p.name}` : "Lihat konten →"}
+      </a>
+    );
+  });
+}
+
 function PlaceCard({ d, by, showWhere }) {
   return (
     <article className="place">
@@ -78,7 +97,7 @@ function PlaceCard({ d, by, showWhere }) {
         <Rating n={d.rating} by={by} />
         <div className="place-actions">
           {d.maps && <a className="btn-maps" href={d.maps} target="_blank" rel="noopener noreferrer">{Icon.pin} Buka di Maps</a>}
-          {d.link && <a className="btn-link" href={d.link} target="_blank" rel="noopener noreferrer">Lihat konten →</a>}
+          <ContentLinks links={d.link} />
         </div>
       </div>
     </article>

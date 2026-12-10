@@ -229,3 +229,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .kat.trend { background: #fff0ec; color: #e0532c; }
 .mpin.both .halo { fill: var(--accent-2); opacity: .55; }
+.btn-link svg { width: 15px; height: 15px; }
+.btn-link.tt { background: #111; color: #fff; border-color: #111; }
+.btn-link.ig { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); color: #fff; border-color: transparent; }
+.btn-link.yt { background: #ff0000; color: #fff; border-color: #ff0000; }
