@@ -21,7 +21,7 @@ img { display: block; max-width: 100%; }
 .hero { height: 260px; background: #cfe3df center/cover no-repeat; position: relative; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, var(--bg) 100%); }
 .profile { text-align: center; margin-top: -72px; position: relative; }
-.avatar { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 5px solid var(--bg); margin: 0 auto; box-shadow: var(--shadow); }
+.avatar { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; object-position: center 25%; border: 5px solid var(--bg); margin: 0 auto; box-shadow: var(--shadow); }
 .profile h1 { font-family: "Fraunces", Georgia, serif; font-size: 34px; margin: 14px 0 2px; letter-spacing: -.5px; }
 .handle { color: var(--accent); font-weight: 600; margin: 0; }
 .bio { max-width: 520px; margin: 12px auto 6px; color: #3c4b50; line-height: 1.55; }
