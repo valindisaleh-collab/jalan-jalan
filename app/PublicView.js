@@ -18,9 +18,18 @@ const Icon = {
   pin: (
     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
   ),
+  search: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  ),
 };
 
-function fmtDate(d) {
+const TABS = [
+  { key: "visited", icon: "🗺️", label: "Sudah Dikunjungi", short: "Dikunjungi", title: "Jejak Perjalanan", ph: "Cari negara, kota, kuliner, tempat wisata…" },
+  { key: "recommended", icon: "⭐", label: "Rekomendasi", short: "Rekomendasi", title: "Rekomendasi Destinasi", ph: "Cari negara, kota, kuliner, tempat wisata…" },
+  { key: "products", icon: "🛍️", label: "Barang Favorit", short: "Barang", title: "Barang Favorit", ph: "Cari barang… (koper, adapter, sunscreen)" },
+];
+
+export function fmtDate(d) {
   if (!d) return "";
   if (!/^\d{4}-\d{1,2}/.test(d)) return d;
   const [y, m] = d.split("-");
@@ -28,27 +37,120 @@ function fmtDate(d) {
   return `${bulan[Number(m) - 1] || ""} ${y}`;
 }
 
-function Stars({ n }) {
+const hide = (e) => (e.currentTarget.style.visibility = "hidden");
+
+function Rating({ n, by }) {
   if (!n) return null;
-  return <span className="stars" aria-label={`${n} dari 5`}>{"★".repeat(n)}<span className="dim">{"★".repeat(5 - n)}</span></span>;
+  return (
+    <span className="rating" title={`Rating by ${by}`}>
+      <b>★ {String(n).replace(".", ",")}</b><span>/5 · Rating by {by}</span>
+    </span>
+  );
 }
 
-function DestCard({ d }) {
-  const Wrap = d.link ? "a" : "div";
-  const props = d.link ? { href: d.link, target: "_blank", rel: "noopener noreferrer" } : {};
+const firstImage = (list) => list.find((x) => x.image)?.image;
+
+function groupBy(list, key) {
+  const m = new Map();
+  for (const x of list) {
+    const k = x[key] || "Lainnya";
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(x);
+  }
+  return [...m.entries()];
+}
+
+function PlaceCard({ d, by, showWhere }) {
   return (
-    <Wrap className="dest" {...props}>
-      <div className="dest-img" style={{ backgroundImage: `url(${d.image})` }}>
-        {d.date && <span className="chip-date">{fmtDate(d.date)}</span>}
-      </div>
-      <div className="dest-body">
-        <h3>{d.name}</h3>
-        <p className="loc">{Icon.pin} {d.location}</p>
-        <Stars n={Number(d.rating)} />
+    <article className="place">
+      {d.image && <div className="place-img" style={{ backgroundImage: `url(${d.image})` }} />}
+      <div className="place-body">
+        <div className="place-top">
+          <span className={`kat ${d.category}`}>{d.category === "kuliner" ? "🍜 Kuliner" : "📍 Wisata"}</span>
+          {showWhere && <span className="where">{d.city}, {d.country}</span>}
+        </div>
+        <h4>{d.name}</h4>
         {d.description && <p className="desc">{d.description}</p>}
-        {d.link && <span className="more">Lihat konten →</span>}
+        <Rating n={d.rating} by={by} />
+        <div className="place-actions">
+          {d.maps && <a className="btn-maps" href={d.maps} target="_blank" rel="noopener noreferrer">{Icon.pin} Buka di Maps</a>}
+          {d.link && <a className="btn-link" href={d.link} target="_blank" rel="noopener noreferrer">Lihat konten →</a>}
+        </div>
       </div>
-    </Wrap>
+    </article>
+  );
+}
+
+function AreaCard({ title, sub, image, onClick }) {
+  return (
+    <button className="area" onClick={onClick} style={{ backgroundImage: image ? `url(${image})` : undefined }}>
+      <span className="area-shade" />
+      <span className="area-text"><b>{title}</b><small>{sub}</small></span>
+    </button>
+  );
+}
+
+function DestBrowser({ items, nav, setNav, q, by }) {
+  const { country, city, sub } = nav;
+  if (q) {
+    const t = q.trim().toLowerCase();
+    const res = items.filter((d) => `${d.name} ${d.city} ${d.country} ${d.description}`.toLowerCase().includes(t));
+    return res.length ? (
+      <div className="place-grid">{res.map((d) => <PlaceCard key={d.id} d={d} by={by} showWhere />)}</div>
+    ) : <p className="empty">Tidak ada hasil untuk “{q}”.</p>;
+  }
+  if (!items.length) return <p className="empty">Belum ada destinasi.</p>;
+
+  const crumbs = (
+    <div className="crumbs">
+      <button onClick={() => setNav({})}>🌏 Semua Negara</button>
+      {country && <><span>›</span><button onClick={() => setNav({ country })} disabled={!city}>{country}</button></>}
+      {city && <><span>›</span><b>{city}</b></>}
+    </div>
+  );
+
+  if (!country) {
+    return (
+      <div className="area-grid">
+        {groupBy(items, "country").map(([c, list]) => {
+          const nCity = new Set(list.map((x) => x.city)).size;
+          return <AreaCard key={c} title={c} sub={`${nCity} kota · ${list.length} tempat`} image={firstImage(list)} onClick={() => setNav({ country: c })} />;
+        })}
+      </div>
+    );
+  }
+
+  const inCountry = items.filter((x) => x.country === country);
+  if (!city) {
+    return (
+      <>
+        {crumbs}
+        <div className="area-grid">
+          {groupBy(inCountry, "city").map(([c, list]) => {
+            const k = list.filter((x) => x.category === "kuliner").length;
+            return <AreaCard key={c} title={c} sub={`${k} kuliner · ${list.length - k} wisata`} image={firstImage(list)} onClick={() => setNav({ country, city: c })} />;
+          })}
+        </div>
+      </>
+    );
+  }
+
+  const inCity = inCountry.filter((x) => x.city === city);
+  const kuliner = inCity.filter((x) => x.category === "kuliner");
+  const wisata = inCity.filter((x) => x.category !== "kuliner");
+  const active = sub || (wisata.length ? "wisata" : "kuliner");
+  const list = active === "kuliner" ? kuliner : wisata;
+  return (
+    <>
+      {crumbs}
+      <div className="subtabs">
+        <button className={active === "wisata" ? "active" : ""} onClick={() => setNav({ country, city, sub: "wisata" })}>📍 Destinasi Wisata <span>{wisata.length}</span></button>
+        <button className={active === "kuliner" ? "active" : ""} onClick={() => setNav({ country, city, sub: "kuliner" })}>🍜 Kuliner <span>{kuliner.length}</span></button>
+      </div>
+      {list.length ? (
+        <div className="place-grid">{list.map((d) => <PlaceCard key={d.id} d={d} by={by} />)}</div>
+      ) : <p className="empty">Belum ada {active === "kuliner" ? "kuliner" : "destinasi wisata"} di {city}.</p>}
+    </>
   );
 }
 
@@ -57,7 +159,7 @@ function ProductCard({ p }) {
   return (
     <a className="prod" href={p.url} target="_blank" rel="nofollow sponsored noopener">
       <div className="prod-img">
-        {p.image ? <img src={p.image} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = "hidden")} /> : <div className="noimg">🧳</div>}
+        {p.image ? <img src={p.image} alt="" loading="lazy" onError={hide} /> : <div className="noimg">🧳</div>}
         <span className="shop-badge" style={{ background: color }}>{p.shop}</span>
       </div>
       <div className="prod-body">
@@ -72,38 +174,106 @@ function ProductCard({ p }) {
   );
 }
 
-export default function PublicView({ data }) {
+function WorldMap({ map, onPick }) {
+  const [hover, setHover] = useState(null);
+  return (
+    <section className="wrap mapwrap">
+      <div className="map-head">
+        <h2>Peta Perjalanan</h2>
+        <div className="legend">
+          <span><i className="lg visited" /> Sudah dikunjungi</span>
+          <span><i className="lg recommended" /> Rekomendasi</span>
+        </div>
+      </div>
+      <div className="map-card">
+        <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="Peta dunia destinasi">
+          <image href="/world.svg" x="0" y="0" width={map.width} height={map.height} />
+          <g className="land">
+            {map.countries.map((c, i) => <path key={i} d={c.d} className={c.s} />)}
+          </g>
+          {map.pins.map((p, i) => (
+            <g
+              key={i}
+              className={`mpin ${p.type}`}
+              transform={`translate(${p.x} ${p.y})`}
+              onMouseEnter={() => setHover(p)}
+              onMouseLeave={() => setHover(null)}
+              onClick={() => onPick(p)}
+            >
+              <circle className="pulse" r="10" />
+              <circle r="5.5" />
+            </g>
+          ))}
+        </svg>
+        {hover && (
+          <div className="map-tip" style={{ left: `${(hover.x / map.width) * 100}%`, top: `${(hover.y / map.height) * 100}%` }}>
+            {hover.city}, {hover.country}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function PublicView({ data, map }) {
   const { profile, products, destinations } = data;
   const visited = destinations.filter((d) => d.type === "visited");
   const recommended = destinations.filter((d) => d.type === "recommended");
-  const sortedProducts = products;
 
   const [tab, setTab] = useState("visited");
-  const [q, setQ] = useState("");
+  const [queries, setQueries] = useState({ visited: "", recommended: "", products: "" });
   const [cat, setCat] = useState("Semua");
+  const q = queries[tab];
+  const setQ = (v) => setQueries((s) => ({ ...s, [tab]: v }));
 
   const categories = useMemo(
     () => ["Semua", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean)))],
     [products]
   );
-  const filtered = sortedProducts.filter(
-    (p) =>
-      (cat === "Semua" || p.category === cat) &&
-      (!q || `${p.title} ${p.category} ${p.shop}`.toLowerCase().includes(q.toLowerCase()))
+  const match = (text) => !q || text.toLowerCase().includes(q.trim().toLowerCase());
+  const filteredProducts = products.filter(
+    (p) => (cat === "Semua" || p.category === cat) && match(`${p.title} ${p.category} ${p.shop} ${p.note}`)
   );
+  const [nav, setNavAll] = useState({ visited: {}, recommended: {} });
+  const setNavFor = (key) => (v) => setNavAll((s) => ({ ...s, [key]: v }));
+  const by = profile.ratingBy || "Aldo";
 
-  const places = new Set(visited.map((d) => (d.location || "").split(",").pop().trim()).filter(Boolean));
   const socials = ["instagram", "tiktok", "youtube"].filter((k) => profile[k]);
+  const current = TABS.find((t) => t.key === tab);
+
+  const go = (key) => {
+    setTab(key);
+    document.getElementById("konten")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const pickPin = (p) => {
+    setQueries((s) => ({ ...s, [p.type]: "" }));
+    setNavAll((s) => ({ ...s, [p.type]: { country: p.country, city: p.city } }));
+    go(p.type);
+  };
+
+  const cityCount = (list) => new Set(list.map((d) => d.country + "|" + d.city)).size;
+  const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length };
 
   return (
     <main>
       {data.error && <p className="sheet-err">{data.error}</p>}
-      <header className="hero" style={{ backgroundImage: `url(${profile.cover})` }}>
+
+      <nav className="topnav" aria-label="Menu">
+        {TABS.map((t) => (
+          <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => go(t.key)}>
+            <span aria-hidden>{t.icon}</span>
+            <span className="lbl-long">{t.label}</span>
+            <span className="lbl-short">{t.short}</span>
+          </button>
+        ))}
+      </nav>
+
+      <header className="hero" style={{ backgroundImage: profile.cover ? `url(${profile.cover})` : undefined }}>
         <div className="hero-shade" />
       </header>
 
       <section className="profile wrap">
-        <img className="avatar" src={profile.avatar} alt="" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
+        <img className="avatar" src={profile.avatar} alt="" onError={hide} />
         <h1>{profile.name}</h1>
         {profile.handle && <p className="handle">{profile.handle}</p>}
         {profile.bio && <p className="bio">{profile.bio}</p>}
@@ -115,46 +285,37 @@ export default function PublicView({ data }) {
           {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
         </div>
         <div className="stats">
-          <div><b>{visited.length}</b><span>Destinasi</span></div>
-          <div><b>{places.size}</b><span>Negara/Provinsi</span></div>
+          <div><b>{map.countryCount}</b><span>Negara</span></div>
+          <div><b>{count.visited}</b><span>Kota</span></div>
           <div><b>{products.length}</b><span>Rekomendasi Produk</span></div>
         </div>
       </section>
 
-      <nav className="tabs wrap">
-        {[
-          ["visited", "🗺️ Sudah Dikunjungi"],
-          ["recommended", "⭐ Rekomendasi Destinasi"],
-          ["products", "🛍️ Barang Favorit"],
-        ].map(([k, label]) => (
-          <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>
-        ))}
-      </nav>
+      <WorldMap map={map} onPick={pickPin} />
 
-      <section className="wrap content">
-        {tab === "visited" && (
-          visited.length ? (
-            <div className="timeline">{visited.map((d) => <DestCard key={d.id} d={d} />)}</div>
-          ) : <p className="empty">Belum ada destinasi.</p>
-        )}
+      <section id="konten" className="wrap content">
+        <div className="content-head">
+          <h2>{current.icon} {current.title} <span className="count">{count[tab]} {tab === "products" ? "produk" : "kota"}</span></h2>
+        </div>
+        <label className="search">
+          {Icon.search}
+          <input placeholder={current.ph} value={q} onChange={(e) => setQ(e.target.value)} />
+          {q && <button type="button" className="clear" onClick={() => setQ("")} aria-label="Hapus pencarian">×</button>}
+        </label>
 
-        {tab === "recommended" && (
-          recommended.length ? (
-            <div className="dest-grid">{recommended.map((d) => <DestCard key={d.id} d={d} />)}</div>
-          ) : <p className="empty">Belum ada rekomendasi.</p>
-        )}
+        {tab === "visited" && <DestBrowser items={visited} nav={nav.visited} setNav={setNavFor("visited")} q={q} by={by} />}
+        {tab === "recommended" && <DestBrowser items={recommended} nav={nav.recommended} setNav={setNavFor("recommended")} q={q} by={by} />}
 
         {tab === "products" && (
           <>
-            <input className="search" placeholder="Cari barang… (koper, adapter, sunscreen)" value={q} onChange={(e) => setQ(e.target.value)} />
             <div className="chips">
               {categories.map((c) => (
                 <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c}</button>
               ))}
             </div>
-            {filtered.length ? (
-              <div className="prod-grid">{filtered.map((p) => <ProductCard key={p.id} p={p} />)}</div>
-            ) : <p className="empty">Produk tidak ditemukan.</p>}
+            {filteredProducts.length ? (
+              <div className="prod-grid">{filteredProducts.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+            ) : <p className="empty">{q ? `Produk “${q}” tidak ditemukan.` : "Belum ada produk."}</p>}
             <p className="disclaimer">Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏</p>
           </>
         )}
