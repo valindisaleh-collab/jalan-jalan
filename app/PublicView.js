@@ -156,7 +156,7 @@ function DestBrowser({ items, nav, setNav, q, by, fallback }) {
       <div className="area-grid">
         {groupBy(items, "country").map(([c, list]) => {
           const nCity = new Set(list.map((x) => x.city)).size;
-          return <AreaCard key={c} title={c} sub={`${nCity} kota · ${list.length} tempat`} image={firstImage(list)} content={bestContent(list, fallback)} onClick={() => setNav({ country: c })} />;
+          return <AreaCard key={c} title={c} sub={`${nCity} kota · ${list.length} tempat`} image={firstImage(list)} onClick={() => setNav({ country: c })} />;
         })}
       </div>
     );
