@@ -62,8 +62,9 @@ function groupBy(list, key) {
 }
 
 function platform(u) {
-  if (/tiktok\.com/i.test(u)) return { name: "TikTok", icon: Icon.tiktok, cls: "tt" };
-  if (/instagram\.com/i.test(u)) return { name: "Instagram", icon: Icon.instagram, cls: "ig" };
+  const profile = !/\/(video|reel|p)\//i.test(u);
+  if (/tiktok\.com/i.test(u)) return { name: "TikTok", icon: Icon.tiktok, cls: "tt", profile };
+  if (/instagram\.com/i.test(u)) return { name: "Instagram", icon: Icon.instagram, cls: "ig", profile };
   if (/youtu\.?be/i.test(u)) return { name: "YouTube", icon: Icon.youtube, cls: "yt" };
   return { name: "konten", icon: null, cls: "" };
 }
@@ -74,7 +75,7 @@ function ContentLinks({ links }) {
     const p = platform(u);
     return (
       <a key={i} className={`btn-link ${p.cls}`} href={u} target="_blank" rel="noopener noreferrer">
-        {p.icon}{p.icon ? `Tonton di ${p.name}` : "Lihat konten →"}
+        {p.icon}{p.icon ? (p.profile ? `Lihat ${p.name}` : `Tonton di ${p.name}`) : "Lihat konten →"}
       </a>
     );
   });
