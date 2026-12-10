@@ -10,7 +10,7 @@ Semua isi website diambil dari **Google Sheet**: profil, destinasi yang sudah di
 
 ## Isi Sheet
 - **Profil**: kolom kiri jangan diubah, isi kolom kanan.
-- **Destinasi**: satu baris = satu tempat. Kolom: `Jenis` (Sudah/Rekomendasi), `Negara`, `Kota`, `Kategori` (Wisata/Kuliner), `Nama`, `Deskripsi`, `Link Maps`, `Rating` (1–5, boleh 4.5), `Foto`, `Link Konten`. Website mengelompokkan otomatis: Negara → Kota → Wisata/Kuliner. Pin di peta diambil dari koordinat di link Google Maps (kalau ada), kalau tidak pakai titik tengah negara.
+- **Destinasi**: satu baris = satu tempat. Kolom: `Jenis` (`Sudah` / `Rekomendasi` / `Sudah + Rekomendasi` — tab Rekomendasi hanya menampilkan yang ditandai Rekomendasi = lagi trending), `Negara`, `Kota`, `Kategori` (Wisata/Kuliner), `Nama`, `Deskripsi`, `Link Maps`, `Rating` (1–5, boleh 4.5), `Foto`, `Link Konten`. Website mengelompokkan otomatis: Negara → Kota → Wisata/Kuliner. Pin di peta dicari otomatis: dari kolom Koordinat / link Google Maps (panjang atau pendek), kalau tidak ada dari nama kota (Open-Meteo / OpenStreetMap, di-cache 30 hari). Kalau `Link Maps` kosong, link pencarian Google Maps dibuat otomatis dari nama tempat + kota + negara. Hitungan Negara/Kota/Produk dihitung langsung dari Sheet.
 - **Profil** `rating_by`: nama yang tampil di "Rating by …" (default Aldo).
 - **Produk**: `Nama` dan `Link Affiliate` wajib. `Toko` boleh kosong (dideteksi dari link).
 - Foto bisa berupa link gambar biasa atau link Google Drive (file harus dibagikan "Siapa saja yang memiliki link").

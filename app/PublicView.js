@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { SHOP_COLORS } from "@/lib/shops";
+import WorldMap from "./WorldMap";
 
 const Icon = {
   instagram: (
@@ -25,7 +26,7 @@ const Icon = {
 
 const TABS = [
   { key: "visited", icon: "🗺️", label: "Sudah Dikunjungi", short: "Dikunjungi", title: "Jejak Perjalanan", ph: "Cari negara, kota, kuliner, tempat wisata…" },
-  { key: "recommended", icon: "⭐", label: "Rekomendasi", short: "Rekomendasi", title: "Rekomendasi Destinasi", ph: "Cari negara, kota, kuliner, tempat wisata…" },
+  { key: "recommended", icon: "🔥", label: "Rekomendasi", short: "Rekomendasi", title: "Rekomendasi Lagi Trending", ph: "Cari negara, kota, kuliner, tempat wisata…" },
   { key: "products", icon: "🛍️", label: "Barang Favorit", short: "Barang", title: "Barang Favorit", ph: "Cari barang… (koper, adapter, sunscreen)" },
 ];
 
@@ -66,7 +67,10 @@ function PlaceCard({ d, by, showWhere }) {
       {d.image && <div className="place-img" style={{ backgroundImage: `url(${d.image})` }} />}
       <div className="place-body">
         <div className="place-top">
-          <span className={`kat ${d.category}`}>{d.category === "kuliner" ? "🍜 Kuliner" : "📍 Wisata"}</span>
+          <span className="tags">
+            <span className={`kat ${d.category}`}>{d.category === "kuliner" ? "🍜 Kuliner" : "📍 Wisata"}</span>
+            {d.recommended && <span className="kat trend">🔥 Trending</span>}
+          </span>
           {showWhere && <span className="where">{d.city}, {d.country}</span>}
         </div>
         <h4>{d.name}</h4>
@@ -174,51 +178,10 @@ function ProductCard({ p }) {
   );
 }
 
-function WorldMap({ map, onPick }) {
-  const [hover, setHover] = useState(null);
-  return (
-    <section className="wrap mapwrap">
-      <div className="map-head">
-        <h2>Peta Perjalanan</h2>
-        <div className="legend">
-          <span><i className="lg visited" /> Sudah dikunjungi</span>
-          <span><i className="lg recommended" /> Rekomendasi</span>
-        </div>
-      </div>
-      <div className="map-card">
-        <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="Peta dunia destinasi">
-          <image href="/world.svg" x="0" y="0" width={map.width} height={map.height} />
-          <g className="land">
-            {map.countries.map((c, i) => <path key={i} d={c.d} className={c.s} />)}
-          </g>
-          {map.pins.map((p, i) => (
-            <g
-              key={i}
-              className={`mpin ${p.type}`}
-              transform={`translate(${p.x} ${p.y})`}
-              onMouseEnter={() => setHover(p)}
-              onMouseLeave={() => setHover(null)}
-              onClick={() => onPick(p)}
-            >
-              <circle className="pulse" r="10" />
-              <circle r="5.5" />
-            </g>
-          ))}
-        </svg>
-        {hover && (
-          <div className="map-tip" style={{ left: `${(hover.x / map.width) * 100}%`, top: `${(hover.y / map.height) * 100}%` }}>
-            {hover.city}, {hover.country}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
 export default function PublicView({ data, map }) {
   const { profile, products, destinations } = data;
-  const visited = destinations.filter((d) => d.type === "visited");
-  const recommended = destinations.filter((d) => d.type === "recommended");
+  const visited = destinations.filter((d) => d.visited ?? d.type === "visited");
+  const recommended = destinations.filter((d) => d.recommended ?? d.type === "recommended");
 
   const [tab, setTab] = useState("visited");
   const [queries, setQueries] = useState({ visited: "", recommended: "", products: "" });
@@ -245,13 +208,19 @@ export default function PublicView({ data, map }) {
     setTab(key);
     document.getElementById("konten")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  const pickCountry = (c) => {
+    const type = c.s === "recommended" ? "recommended" : "visited";
+    setQueries((s) => ({ ...s, [type]: "" }));
+    setNavAll((s) => ({ ...s, [type]: { country: c.label } }));
+    setTab(type);
+  };
   const pickPin = (p) => {
     setQueries((s) => ({ ...s, [p.type]: "" }));
     setNavAll((s) => ({ ...s, [p.type]: { country: p.country, city: p.city } }));
     go(p.type);
   };
 
-  const cityCount = (list) => new Set(list.map((d) => d.country + "|" + d.city)).size;
+  const cityCount = (list) => new Set(list.map((d) => `${d.country}|${d.city}`.trim().toLowerCase())).size;
   const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length };
 
   return (
@@ -291,7 +260,7 @@ export default function PublicView({ data, map }) {
         </div>
       </section>
 
-      <WorldMap map={map} onPick={pickPin} />
+      <WorldMap map={map} onPickCity={pickPin} onPickCountry={pickCountry} />
 
       <section id="konten" className="wrap content">
         <div className="content-head">
