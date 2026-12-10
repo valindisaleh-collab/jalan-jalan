@@ -1,6 +1,6 @@
 # Website Travel Creator + Link Affiliate
 
-Semua isi website diambil dari **Google Sheet**: profil, destinasi yang sudah dikunjungi, rekomendasi destinasi, dan produk affiliate. Website mengambil ulang data dari Sheet setiap ±1 menit.
+Semua isi website diambil dari **Google Sheet**: profil, destinasi yang sudah dikunjungi, rekomendasi destinasi, dan produk affiliate. Website mengambil ulang data dari Sheet langsung setiap kali halaman dibuka.
 
 ## Setup Google Sheet
 1. Upload `template/template-google-sheet.xlsx` ke Google Drive, buka dengan Google Sheets, lalu **File → Simpan sebagai Google Spreadsheet**.
