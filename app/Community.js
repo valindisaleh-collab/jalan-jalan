@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useT } from "./Lang";
 
-const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-function fmtRange(start, end) {
+function fmtRange(start, end, BLN) {
   if (!start) return "";
   const [y1, m1, d1] = start.split("-").map(Number);
   const [y2, m2, d2] = (end || start).split("-").map(Number);
@@ -15,6 +15,7 @@ const todayWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 
 
 /* ---------------- Tips dari audience per region ---------------- */
 export function TipsView({ tips, q, formLink }) {
+  const tr = useT();
   const regions = useMemo(() => {
     const m = new Map();
     for (const t of tips) m.set(t.region, (m.get(t.region) || 0) + 1);
@@ -39,17 +40,17 @@ export function TipsView({ tips, q, formLink }) {
   return (
     <>
       <div className="cta-row">
-        <p>Tips dari teman-teman yang udah pernah ke sana, dirapikan per negara/region.</p>
-        {formLink && <a className="btn primary" href={formLink} target="_blank" rel="noopener noreferrer">✍️ Kirim tips kamu</a>}
+        <p>{tr("Tips dari teman-teman yang udah pernah ke sana, dirapikan per negara/region.")}</p>
+        {formLink && <a className="btn primary" href={formLink} target="_blank" rel="noopener noreferrer">{tr("✍️ Kirim tips kamu")}</a>}
       </div>
       {regions.length > 1 && (
         <div className="chips">
           {["Semua", ...regions].map((r) => (
-            <button key={r} className={region === r ? "active" : ""} onClick={() => setRegion(r)}>{r}</button>
+            <button key={r} className={region === r ? "active" : ""} onClick={() => setRegion(r)}>{r === "Semua" ? tr(r) : r}</button>
           ))}
         </div>
       )}
-      {!grouped.length && <p className="empty">{q ? `Tips “${q}” tidak ditemukan.` : "Belum ada tips."}</p>}
+      {!grouped.length && <p className="empty">{q ? tr("Tips “{q}” tidak ditemukan.", { q }) : tr("Belum ada tips.")}</p>}
       {grouped.map(([r, cats]) => (
         <section key={r} className="tip-region">
           <h3>{r}</h3>
@@ -64,7 +65,7 @@ export function TipsView({ tips, q, formLink }) {
                       {(t.from || t.link) && (
                         <small>
                           {t.from && <>— {t.from}</>}
-                          {t.link && <> · <a href={t.link} target="_blank" rel="noopener noreferrer">sumber</a></>}
+                          {t.link && <> · <a href={t.link} target="_blank" rel="noopener noreferrer">{tr("sumber")}</a></>}
                         </small>
                       )}
                     </li>
@@ -81,6 +82,7 @@ export function TipsView({ tips, q, formLink }) {
 
 /* ---------------- Trip bareng strangers ---------------- */
 export function PoolView({ pool, q, formLink }) {
+  const tr = useT();
   const today = todayWIB();
   const s = q.trim().toLowerCase();
   const list = pool.filter((o) => !s || `${o.title} ${o.destination} ${o.host} ${o.description}`.toLowerCase().includes(s));
@@ -88,8 +90,8 @@ export function PoolView({ pool, q, formLink }) {
   return (
     <>
       <div className="cta-row">
-        <p>Mau jalan tapi nggak ada teman? Gabung open trip di bawah, atau ajukan trip kamu sendiri.</p>
-        {formLink && <a className="btn primary" href={formLink} target="_blank" rel="noopener noreferrer">➕ Ajukan trip</a>}
+        <p>{tr("Mau jalan tapi nggak ada teman? Gabung open trip di bawah, atau ajukan trip kamu sendiri.")}</p>
+        {formLink && <a className="btn primary" href={formLink} target="_blank" rel="noopener noreferrer">{tr("➕ Ajukan trip")}</a>}
       </div>
       {upcoming.length ? (
         <div className="pool-grid">
@@ -103,25 +105,25 @@ export function PoolView({ pool, q, formLink }) {
                 <div className="pool-body">
                   <h4>{o.title}</h4>
                   {o.destination && <p className="event-meta">📍 {o.destination}</p>}
-                  <p className="event-meta">🗓️ {o.start ? fmtRange(o.start, o.end) : o.dateText || "Tanggal menyusul"}</p>
+                  <p className="event-meta">🗓️ {o.start ? fmtRange(o.start, o.end, tr.months) : o.dateText || tr("Tanggal menyusul")}</p>
                   {o.price && <p className="event-meta">💰 {o.price}</p>}
-                  {o.host && <p className="event-meta">🙋 Host: {o.host}</p>}
+                  {o.host && <p className="event-meta">🙋 {tr("Host: {h}", { h: o.host })}</p>}
                   {o.description && <p className="desc">{o.description}</p>}
                   {o.quota > 0 && (
                     <div className="slots">
                       <div className="slot-bar"><span style={{ width: `${pct}%` }} /></div>
-                      <small>{o.joined}/{o.quota} orang · {closed ? "Penuh" : `sisa ${o.quota - o.joined} slot`}</small>
+                      <small>{tr("{j}/{q} orang", { j: o.joined, q: o.quota })} · {closed ? tr("Penuh") : tr("sisa {n} slot", { n: o.quota - o.joined })}</small>
                     </div>
                   )}
-                  {o.link && !closed && <a className="btn primary" href={o.link} target="_blank" rel="noopener noreferrer">Gabung trip</a>}
-                  {closed && <span className="kat">Pendaftaran ditutup</span>}
+                  {o.link && !closed && <a className="btn primary" href={o.link} target="_blank" rel="noopener noreferrer">{tr("Gabung trip")}</a>}
+                  {closed && <span className="kat">{tr("Pendaftaran ditutup")}</span>}
                 </div>
               </article>
             );
           })}
         </div>
-      ) : <p className="empty">{q ? `Trip “${q}” tidak ditemukan.` : "Belum ada open trip. Pantau terus ya!"}</p>}
-      <p className="disclaimer">Selalu kenalan dulu lewat grup sebelum berangkat, bayar lewat cara yang aman, dan kabari keluarga soal rencana perjalananmu.</p>
+      ) : <p className="empty">{q ? tr("Trip “{q}” tidak ditemukan.", { q }) : tr("Belum ada open trip. Pantau terus ya!")}</p>}
+      <p className="disclaimer">{tr("Selalu kenalan dulu lewat grup sebelum berangkat, bayar lewat cara yang aman, dan kabari keluarga soal rencana perjalananmu.")}</p>
     </>
   );
 }
@@ -131,6 +133,8 @@ const KEY = "peta-saya-v1";
 const YEAR = 2027;
 
 export function MyMapView({ world }) {
+  const tr = useT();
+  const cname = (c) => (tr.lang === "en" ? c.id : c.name);
   const { width: W, height: H, countries } = world;
   const [marks, setMarks] = useState({}); // id → "v" (sudah) | "w" (wishlist)
   const [mode, setMode] = useState("v");
@@ -187,7 +191,7 @@ export function MyMapView({ world }) {
   };
   const [copied, setCopied] = useState(false);
   const copyLink = async () => {
-    try { await navigator.clipboard.writeText(shareUrl()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt("Salin link ini:", shareUrl()); }
+    try { await navigator.clipboard.writeText(shareUrl()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(tr("Salin link ini:"), shareUrl()); }
   };
 
   // Simpan sebagai gambar (buat story / feed)
@@ -208,13 +212,13 @@ export function MyMapView({ world }) {
     g.fillStyle = "#faf6ef"; g.fillRect(0, 0, S, 1350);
     g.fillStyle = "#1d2a2f"; g.textAlign = "center";
     g.font = "800 64px 'Plus Jakarta Sans', sans-serif";
-    g.fillText(name ? `Peta ${name}` : "Peta Perjalananku", S / 2, 230);
+    g.fillText(name ? tr("Peta {name}", { name }) : tr("Peta Perjalananku"), S / 2, 230);
     const mh = (S - 80) * (H / W);
     g.drawImage(im, 40, 320, S - 80, mh);
     URL.revokeObjectURL(url);
     g.font = "700 44px 'Plus Jakarta Sans', sans-serif";
-    g.fillStyle = "#0f766e"; g.fillText(`✅ ${visited.length} negara dikunjungi`, S / 2, 320 + mh + 110);
-    g.fillStyle = "#f2704e"; g.fillText(`✨ ${wish.length} negara wishlist ${YEAR}`, S / 2, 320 + mh + 180);
+    g.fillStyle = "#0f766e"; g.fillText(tr("✅ {n} negara dikunjungi", { n: visited.length }), S / 2, 320 + mh + 110);
+    g.fillStyle = "#f2704e"; g.fillText(tr("✨ {n} negara wishlist {y}", { n: wish.length, y: YEAR }), S / 2, 320 + mh + 180);
     g.fillStyle = "#6b7a80"; g.font = "500 30px 'Plus Jakarta Sans', sans-serif";
     g.fillText(window.location.host + window.location.pathname, S / 2, 1350 - 60);
     const a = document.createElement("a");
@@ -230,26 +234,26 @@ export function MyMapView({ world }) {
     <div className="mymap">
       {shared ? (
         <div className="cta-row">
-          <p>Ini peta perjalanan {name || "teman kamu"}. Mau bikin punyamu sendiri?</p>
-          <a className="btn primary" href={window.location.pathname} onClick={() => { window.location.hash = ""; }}>Bikin petaku</a>
+          <p>{tr("Ini peta perjalanan {name}. Mau bikin punyamu sendiri?", { name: name || tr("teman kamu") })}</p>
+          <a className="btn primary" href={window.location.pathname} onClick={() => { window.location.hash = ""; }}>{tr("Bikin petaku")}</a>
         </div>
       ) : (
         <>
-          <p className="mymap-intro">Tandai negara yang udah kamu datangi dan wishlist {YEAR}-mu. Datanya tersimpan di HP/browser kamu, tanpa login.</p>
+          <p className="mymap-intro">{tr("Tandai negara yang udah kamu datangi dan wishlist {y}-mu. Datanya tersimpan di HP/browser kamu, tanpa login.", { y: YEAR })}</p>
           <div className="mymap-tools">
             <div className="seg">
-              <button className={mode === "v" ? "active" : ""} onClick={() => setMode("v")}>✅ Sudah dikunjungi</button>
-              <button className={mode === "w" ? "active w" : ""} onClick={() => setMode("w")}>✨ Wishlist {YEAR}</button>
+              <button className={mode === "v" ? "active" : ""} onClick={() => setMode("v")}>{tr("✅ Sudah dikunjungi")}</button>
+              <button className={mode === "w" ? "active w" : ""} onClick={() => setMode("w")}>{tr("✨ Wishlist {y}", { y: YEAR })}</button>
             </div>
             <label className="search small">
-              <input placeholder="Cari negara…" value={find} onChange={(e) => setFind(e.target.value)} />
+              <input placeholder={tr("Cari negara…")} value={find} onChange={(e) => setFind(e.target.value)} />
             </label>
           </div>
           {matches.length > 0 && (
             <div className="chips">
               {matches.map((c) => (
                 <button key={c.id} className={marks[c.id] ? `active ${marks[c.id]}` : ""} onClick={() => { toggle(c.id); setFind(""); }}>
-                  {marks[c.id] === "v" ? "✅ " : marks[c.id] === "w" ? "✨ " : "+ "}{c.name}
+                  {marks[c.id] === "v" ? "✅ " : marks[c.id] === "w" ? "✨ " : "+ "}{cname(c)}
                 </button>
               ))}
             </div>
@@ -258,37 +262,37 @@ export function MyMapView({ world }) {
       )}
 
       <div className="map-card mymap-card">
-        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Peta negara">
+        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Peta negara")}>
           {countries.map((c) => (
             <path key={c.id} d={c.d} className={marks[c.id] || ""} onClick={() => toggle(c.id)}>
-              <title>{c.name}</title>
+              <title>{cname(c)}</title>
             </path>
           ))}
         </svg>
       </div>
 
       <div className="mymap-stats">
-        <div><b>{visited.length}</b><span>negara dikunjungi · {pct}% dunia</span></div>
-        <div className="w"><b>{wish.length}</b><span>wishlist {YEAR}</span></div>
+        <div><b>{visited.length}</b><span>{tr("negara dikunjungi · {p}% dunia", { p: pct })}</span></div>
+        <div className="w"><b>{wish.length}</b><span>{tr("wishlist {y}", { y: YEAR })}</span></div>
       </div>
 
       {(visited.length > 0 || wish.length > 0) && (
         <div className="mymap-lists">
-          {visited.length > 0 && <p><b>✅ Sudah:</b> {visited.map((c) => c.name).join(", ")}</p>}
-          {wish.length > 0 && <p><b>✨ Wishlist {YEAR}:</b> {wish.map((c) => c.name).join(", ")}</p>}
+          {visited.length > 0 && <p><b>{tr("✅ Sudah:")}</b> {visited.map(cname).join(", ")}</p>}
+          {wish.length > 0 && <p><b>{tr("✨ Wishlist {y}:", { y: YEAR })}</b> {wish.map(cname).join(", ")}</p>}
         </div>
       )}
 
       {!shared && (
         <div className="mymap-share">
           <label className="field">
-            <span>Nama kamu (buat judul gambar)</span>
-            <input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder="mis. Rina" />
+            <span>{tr("Nama kamu (buat judul gambar)")}</span>
+            <input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder={tr("mis. Rina")} />
           </label>
           <div className="mymap-btns">
-            <button className="btn primary" onClick={saveImage} disabled={!visited.length && !wish.length}>⬇ Simpan gambar</button>
-            <button className="btn" onClick={copyLink} disabled={!visited.length && !wish.length}>{copied ? "Link disalin ✓" : "🔗 Salin link"}</button>
-            {(visited.length > 0 || wish.length > 0) && <button className="btn" onClick={() => setMarks({})}>Reset</button>}
+            <button className="btn primary" onClick={saveImage} disabled={!visited.length && !wish.length}>{tr("⬇ Simpan gambar")}</button>
+            <button className="btn" onClick={copyLink} disabled={!visited.length && !wish.length}>{tr(copied ? "Link disalin ✓" : "🔗 Salin link")}</button>
+            {(visited.length > 0 || wish.length > 0) && <button className="btn" onClick={() => setMarks({})}>{tr("Reset")}</button>}
           </div>
         </div>
       )}

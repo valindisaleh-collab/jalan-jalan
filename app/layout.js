@@ -1,18 +1,22 @@
 import "./globals.css";
 import { getData } from "@/lib/sheet";
+import { getLang } from "@/lib/lang-server";
+import { LangProvider } from "./Lang";
 
 export async function generateMetadata() {
   const { profile } = await getData();
+  const lang = await getLang();
   return {
-    title: `${profile.name} — Jejak Perjalanan & Rekomendasi`,
+    title: `${profile.name} — ${lang === "en" ? "Travel Journal & Recommendations" : "Jejak Perjalanan & Rekomendasi"}`,
     description: profile.bio,
     openGraph: { title: profile.name, description: profile.bio, images: profile.cover ? [profile.cover] : [] },
   };
 }
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const lang = await getLang();
   return (
-    <html lang="id">
+    <html lang={lang}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -21,7 +25,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body><LangProvider lang={lang}>{children}</LangProvider></body>
     </html>
   );
 }
