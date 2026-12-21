@@ -11,6 +11,10 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
   const [t, setT] = useState({ k: 1, x: 0, y: 0 });
   const [anim, setAnim] = useState(false);
   const [hover, setHover] = useState(null);
+  const [sel, setSel] = useState(null); // pin kota yang diklik → kartu kecil
+  const [focus, setFocus] = useState(""); // nama negara yang sedang di-zoom
+  const [wheelHint, setWheelHint] = useState(false);
+  const hintTimer = useRef(null);
   const tRef = useRef(t);
   tRef.current = t;
   const drag = useRef({ pointers: new Map(), moved: 0, start: null, dist: 0 });
@@ -35,11 +39,18 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
     setT(clamp({ k, x: W / 2 - k * ((x0 + x1) / 2), y: H / 2 - k * ((y0 + y1) / 2) }));
   };
 
-  // Scroll mouse = zoom (hanya saat kursor di atas peta)
+  // Ctrl/⌘ + scroll (atau cubit trackpad) = zoom. Scroll biasa tetap menggulung halaman, jadi peta tidak "menjebak" scroll.
   useEffect(() => {
     const el = svgRef.current;
     const onWheel = (e) => {
+      if (!e.ctrlKey && !e.metaKey) {
+        setWheelHint(true);
+        clearTimeout(hintTimer.current);
+        hintTimer.current = setTimeout(() => setWheelHint(false), 1400);
+        return;
+      }
       e.preventDefault();
+      setWheelHint(false);
       const [px, py] = toSvg(e.clientX, e.clientY);
       zoomAt(px, py, Math.exp(-e.deltaY * 0.0022), false);
     };
@@ -86,6 +97,9 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
 
   const { k, x, y } = t;
   const zoomed = k > 1.01;
+  const reset = () => { setAnim(true); setT({ k: 1, x: 0, y: 0 }); setFocus(""); setSel(null); };
+  const goCountry = (c) => { zoomTo(c.b); setFocus(c.label); setSel(null); onPickCountry?.(c); };
+  const countries = [...map.countries].sort((a, b) => (a.s === b.s ? a.label.localeCompare(b.label) : a.s === "visited" ? -1 : 1));
 
   return (
     <section className="wrap mapwrap">
@@ -96,6 +110,13 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
           <span><i className="lg recommended" /> {tr("Rekomendasi")}</span>
         </div>
       </div>
+      {countries.length > 1 && (
+        <div className="map-chips" role="group" aria-label={tr("Pilih negara")}>
+          {countries.map((c) => (
+            <button key={c.label} className={`${c.s}${focus === c.label ? " active" : ""}`} onClick={() => goCountry(c)}>{c.label}</button>
+          ))}
+        </div>
+      )}
       <div className="map-card">
         <svg
           ref={svgRef}
@@ -117,7 +138,7 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
                   key={i}
                   d={c.d}
                   className={c.s}
-                  onClick={() => { if (wasDrag()) return; zoomTo(c.b); onPickCountry?.(c); }}
+                  onClick={() => { if (wasDrag()) return; goCountry(c); }}
                 >
                   <title>{c.label}</title>
                 </path>
@@ -130,7 +151,7 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
                 transform={`translate(${p.x} ${p.y}) scale(${1 / k})`}
                 onMouseEnter={() => setHover(p)}
                 onMouseLeave={() => setHover(null)}
-                onClick={(e) => { e.stopPropagation(); if (!wasDrag()) onPickCity(p); }}
+                onClick={(e) => { e.stopPropagation(); if (!wasDrag()) setSel(p); }}
               >
                 <circle className="halo" r="9" />
                 <circle r="5" />
@@ -143,12 +164,25 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
             {hover.city}, {hover.country}{hover.recommended ? ` · 🔥 ${tr("Rekomendasi")}` : ""}
           </div>
         )}
+        {sel && (
+          <div className="map-pop" style={{ left: `${Math.min(85, Math.max(15, ((sel.x * k + x) / W) * 100))}%`, top: `${((sel.y * k + y) / H) * 100}%` }}>
+            <button className="map-pop-x" onClick={() => setSel(null)} aria-label={tr("Tutup")}>×</button>
+            <b>{sel.city}</b>
+            <small>{sel.country}{sel.recommended ? ` · ✓ ${tr("Pilihan")}` : ""}</small>
+            {sel.n > 0 && <small>{tr("{n} tempat · {f} kuliner", { n: sel.n, f: sel.food })}</small>}
+            <button className="map-pop-go" onClick={() => onPickCity(sel)}>{tr("Lihat tempat →")}</button>
+          </div>
+        )}
+        {zoomed && (
+          <button className="map-back" onClick={reset}>← {tr("Seluruh dunia")}{focus ? <span> · {focus}</span> : null}</button>
+        )}
+        {wheelHint && <div className="map-wheel-hint">{tr("Tahan Ctrl / ⌘ sambil scroll untuk zoom peta")}</div>}
         <div className="map-ctrl">
-          <button aria-label={tr("Perbesar")} onClick={() => zoomAt(W / 2, H / 2, 1.8, true)}>+</button>
-          <button aria-label={tr("Perkecil")} onClick={() => zoomAt(W / 2, H / 2, 1 / 1.8, true)}>−</button>
-          <button aria-label={tr("Lihat seluruh dunia")} onClick={() => { setAnim(true); setT({ k: 1, x: 0, y: 0 }); }} disabled={!zoomed}>⟲</button>
+          <button aria-label={tr("Perbesar")} title={tr("Perbesar")} onClick={() => zoomAt(W / 2, H / 2, 1.8, true)}>+</button>
+          <button aria-label={tr("Perkecil")} title={tr("Perkecil")} onClick={() => zoomAt(W / 2, H / 2, 1 / 1.8, true)} disabled={!zoomed}>−</button>
+          <button aria-label={tr("Lihat seluruh dunia")} title={tr("Lihat seluruh dunia")} onClick={reset} disabled={!zoomed}>🌏</button>
         </div>
-        <p className="map-hint">{tr("Scroll / cubit untuk zoom · geser untuk pindah · klik negara untuk zoom ke sana")}</p>
+        <p className="map-hint">{tr("Klik negara atau pin kota · geser untuk pindah · tombol + / − untuk zoom")}</p>
       </div>
     </section>
   );
