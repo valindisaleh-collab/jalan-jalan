@@ -16,9 +16,10 @@ Semua isi website diambil dari **Google Sheet**: profil, destinasi yang sudah di
 - Foto bisa berupa link gambar biasa atau link Google Drive (file harus dibagikan "Siapa saja yang memiliki link").
 - **Event** (opsional, info Travel Fair): `Nama`, `Tanggal Mulai`, `Tanggal Selesai`, `Kota`, `Tempat`, `Deskripsi`, `Link`, `Foto`. Tanggal boleh `2027-03-12`, `12/03/2027`, atau `12 Mar 2027`. Event yang sudah lewat otomatis pindah ke "event yang sudah lewat".
 - **Edukasi** (opsional): `Judul`, `Kategori` (misal Settingan Kamera / Gaya Foto / Preset), `Deskripsi`, `Foto`, `Link Konten`, `Link Download` (preset), `Harga`.
-- Menu Travel Fair / Edukasi baru muncul kalau tabnya ada dan berisi minimal satu baris.
+- **Itinerary** (opsional): satu baris = satu kegiatan. `Trip`, `Negara`, `Kota`, `Akses` (Gratis/Berbayar), `Link Beli`, `Foto Trip`, `Hari`, `Judul Hari`, `Jam`, `Kegiatan`, `Deskripsi`, `Kategori Biaya` (Penginapan/Transport/Makan/Tiket/Lainnya), `Hemat`, `Standar`, `Mewah` (biaya per orang, boleh `1,5jt` / `150rb`), `Link`, `Link Hemat`, `Link Standar`, `Link Mewah`, `Label Link`. Halaman /itinerary menghitung total per versi, alokasi budget pengunjung, dan tombol Download PDF (lewat print browser).
+- Menu Travel Fair / Edukasi / Itinerary baru muncul kalau tabnya ada dan berisi minimal satu baris.
 - Tiap menu punya halaman sendiri: `/dikunjungi`, `/rekomendasi`, `/barang`, `/event`, `/edukasi`.
-- Nama tab (Profil, Destinasi, Produk, Event, Edukasi) dan judul kolom jangan diganti.
+- Nama tab (Profil, Destinasi, Produk, Event, Edukasi, Itinerary) dan judul kolom jangan diganti.
 
 ## Jalankan lokal
 ```bash

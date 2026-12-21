@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SHOP_COLORS } from "@/lib/shops";
 import WorldMap from "./WorldMap";
+import Itinerary from "./Itinerary";
 import { TABS } from "@/lib/tabs";
 
 const Icon = {
@@ -293,6 +294,7 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
   const { profile, products, destinations } = data;
   const events = data.events || [];
   const edu = data.edu || [];
+  const trips = data.trips || [];
   const visited = destinations.filter((d) => d.visited ?? d.type === "visited");
   const recommended = destinations.filter((d) => d.recommended ?? d.type === "recommended");
   const router = useRouter();
@@ -320,7 +322,7 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
 
   const socials = ["instagram", "tiktok", "youtube"].filter((k) => profile[k]);
   const current = TABS.find((t) => t.key === tab);
-  const tabs = TABS.filter((t) => (t.key !== "events" || events.length) && (t.key !== "edu" || edu.length));
+  const tabs = TABS.filter((t) => (t.key !== "events" || events.length) && (t.key !== "edu" || edu.length) && (t.key !== "itinerary" || trips.length));
 
   const pickPin = (p) => {
     const slug = TABS.find((t) => t.key === p.type)?.slug || "dikunjungi";
@@ -328,8 +330,8 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
   };
 
   const cityCount = (list) => new Set(list.map((d) => `${d.country}|${d.city}`.trim().toLowerCase())).size;
-  const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length };
-  const unit = { products: "produk", events: "event", edu: "materi" };
+  const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length, itinerary: trips.length };
+  const unit = { itinerary: "trip", products: "produk", events: "event", edu: "materi" };
 
   return (
     <main>
@@ -421,6 +423,8 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
                 <p className="disclaimer">Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏</p>
               </>
             )}
+
+            {tab === "itinerary" && <Itinerary trips={trips} q={q} by={by} initialTrip={initialNav.trip} />}
 
             {tab === "events" && <EventList events={events} q={q} />}
 

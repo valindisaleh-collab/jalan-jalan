@@ -18,6 +18,6 @@ export default async function Section({ params, searchParams }) {
   const t = TABS.find((x) => x.slug === section);
   if (!t) notFound();
   const data = await getData();
-  const initialNav = sp.negara ? { country: sp.negara, city: sp.kota } : {};
+  const initialNav = sp.negara ? { country: sp.negara, city: sp.kota } : sp.trip ? { trip: sp.trip } : {};
   return <PublicView data={data} map={{ countryCount: 0 }} page={t.key} initialNav={initialNav} />;
 }
