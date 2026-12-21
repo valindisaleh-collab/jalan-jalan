@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SHOP_COLORS } from "@/lib/shops";
 import WorldMap from "./WorldMap";
+import Itinerary from "./Itinerary";
+import { TipsView, PoolView, MyMapView } from "./Community";
 import { TABS } from "@/lib/tabs";
 
 const Icon = {
@@ -289,10 +291,13 @@ function ProductCard({ p }) {
   );
 }
 
-export default function PublicView({ data, map, page = "home", initialNav = {} }) {
+export default function PublicView({ data, map, world, page = "home", initialNav = {} }) {
   const { profile, products, destinations } = data;
   const events = data.events || [];
   const edu = data.edu || [];
+  const trips = data.trips || [];
+  const tips = data.tips || [];
+  const pool = data.pool || [];
   const visited = destinations.filter((d) => d.visited ?? d.type === "visited");
   const recommended = destinations.filter((d) => d.recommended ?? d.type === "recommended");
   const router = useRouter();
@@ -320,7 +325,8 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
 
   const socials = ["instagram", "tiktok", "youtube"].filter((k) => profile[k]);
   const current = TABS.find((t) => t.key === tab);
-  const tabs = TABS.filter((t) => (t.key !== "events" || events.length) && (t.key !== "edu" || edu.length));
+  const tabs = TABS.filter((t) => (t.key !== "events" || events.length) && (t.key !== "edu" || edu.length) && (t.key !== "itinerary" || trips.length) && (t.key !== "tips" || tips.length || profile.formTips) && (t.key !== "pool" || pool.length || profile.formTrip));
+  const navTabs = tabs.filter((t) => !t.more);
 
   const pickPin = (p) => {
     const slug = TABS.find((t) => t.key === p.type)?.slug || "dikunjungi";
@@ -328,8 +334,8 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
   };
 
   const cityCount = (list) => new Set(list.map((d) => `${d.country}|${d.city}`.trim().toLowerCase())).size;
-  const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length };
-  const unit = { products: "produk", events: "event", edu: "materi" };
+  const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length, itinerary: trips.length, tips: tips.length, pool: pool.length };
+  const unit = { tips: "tips", pool: "open trip", mymap: "", itinerary: "trip", products: "produk", events: "event", edu: "materi" };
 
   return (
     <main>
@@ -341,7 +347,7 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
           <span className="lbl-long">Beranda</span>
           <span className="lbl-short">Beranda</span>
         </Link>
-        {tabs.map((t) => (
+        {navTabs.concat(current?.more ? [current] : []).map((t) => (
           <Link key={t.key} href={`/${t.slug}`} className={tab === t.key ? "active" : ""}>
             <span aria-hidden>{t.icon}</span>
             <span className="lbl-long">{t.label}</span>
@@ -378,7 +384,7 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
                 <Link key={t.key} href={`/${t.slug}`} className="menu-card">
                   <span className="menu-icon" aria-hidden>{t.icon}</span>
                   <b>{t.label}</b>
-                  <small>{count[t.key]} {unit[t.key] || "kota"}</small>
+                  <small>{t.key === "mymap" ? "Tandai negaramu" : `${count[t.key]} ${unit[t.key] || "kota"}`}</small>
                 </Link>
               ))}
             </div>
@@ -397,13 +403,13 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
 
           <section className="wrap content page">
             <div className="content-head">
-              <h2>{current.icon} {current.title} <span className="count">{count[tab]} {unit[tab] || "kota"}</span></h2>
+              <h2>{current.icon} {current.title} {tab !== "mymap" && <span className="count">{count[tab]} {unit[tab] || "kota"}</span>}</h2>
             </div>
-            <label className="search">
+            {!current.noSearch && <label className="search">
               {Icon.search}
               <input placeholder={current.ph} value={q} onChange={(e) => setQ(e.target.value)} />
               {q && <button type="button" className="clear" onClick={() => setQ("")} aria-label="Hapus pencarian">×</button>}
-            </label>
+            </label>}
 
             {tab === "visited" && <DestBrowser items={visited} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
             {tab === "recommended" && <DestBrowser items={recommended} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
@@ -421,6 +427,12 @@ export default function PublicView({ data, map, page = "home", initialNav = {} }
                 <p className="disclaimer">Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏</p>
               </>
             )}
+
+            {tab === "itinerary" && <Itinerary trips={trips} q={q} by={by} initialTrip={initialNav.trip} />}
+
+            {tab === "tips" && <TipsView tips={tips} q={q} formLink={profile.formTips} />}
+            {tab === "pool" && <PoolView pool={pool} q={q} formLink={profile.formTrip} />}
+            {tab === "mymap" && world && <MyMapView world={world} />}
 
             {tab === "events" && <EventList events={events} q={q} />}
 
