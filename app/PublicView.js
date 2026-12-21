@@ -169,7 +169,7 @@ function PlaceCard({ d, by, showWhere, fallback }) {
         <div className="place-top">
           <span className="tags">
             <span className={`kat ${d.category}`}>{t(d.category === "kuliner" ? "🍜 Kuliner" : "📍 Wisata")}</span>
-            {d.recommended && <span className="kat trend">🔥 Trending</span>}
+            {d.recommended && <span className="kat trend">{t("✓ Pilihan {by}", { by })}</span>}
           </span>
           {showWhere && <span className="where">{d.city}, {d.country}</span>}
         </div>
@@ -344,6 +344,8 @@ export default function PublicView({ data, map, world, page = "home", initialNav
     router.push(`/${slug}?negara=${encodeURIComponent(p.country)}&kota=${encodeURIComponent(p.city)}`);
   };
 
+  // Kuliner yang di-approve (ditandai Rekomendasi / Pilihan) dan sudah didatangi
+  const foodPicks = destinations.filter((d) => d.category === "kuliner" && d.recommended).length;
   const cityCount = (list) => new Set(list.map((d) => `${d.country}|${d.city}`.trim().toLowerCase())).size;
   const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length, itinerary: trips.length, tips: tips.length, pool: pool.length };
   const unit = { tips: "tips", pool: "open trip", mymap: "", itinerary: "trip", products: "produk", events: "event", edu: "materi" };
@@ -389,8 +391,14 @@ export default function PublicView({ data, map, world, page = "home", initialNav
             <div className="stats">
               <div><b>{map.countryCount}</b><span>{t("Negara")}</span></div>
               <div><b>{count.visited}</b><span>{t("Kota")}</span></div>
-              <div><b>{products.length}</b><span>{t("Rekomendasi Produk")}</span></div>
+              <div><b>{foodPicks}</b><span>{t("Rekomendasi Kuliner")}</span></div>
             </div>
+          </section>
+
+          <WorldMap map={map} onPickCity={pickPin} />
+
+          <section className="wrap home-menu">
+            <h2 className="home-menu-title">{t("Mau lihat apa?")}</h2>
             <div className="menu-grid">
               {tabs.map((t) => (
                 <Link key={t.key} href={`/${t.slug}`} className="menu-card">
@@ -401,8 +409,6 @@ export default function PublicView({ data, map, world, page = "home", initialNav
               ))}
             </div>
           </section>
-
-          <WorldMap map={map} onPickCity={pickPin} />
         </>
       ) : (
         <>
@@ -415,7 +421,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
 
           <section className="wrap content page">
             <div className="content-head">
-              <h2>{current.icon} {t(current.title)} {tab !== "mymap" && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
+              <h2>{current.icon} {t(current.title, { by })} {tab !== "mymap" && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
             </div>
             {!current.noSearch && <label className="search">
               {Icon.search}
@@ -424,6 +430,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
             </label>}
 
             {tab === "visited" && <DestBrowser items={visited} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
+            {tab === "recommended" && <p className="page-intro">{t("Cuma tempat wisata dan kuliner yang udah dicoba dan di-approve {by}.", { by })}</p>}
             {tab === "recommended" && <DestBrowser items={recommended} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
 
             {tab === "products" && (

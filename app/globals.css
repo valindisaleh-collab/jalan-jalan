@@ -434,3 +434,25 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .lang-switch button { border: 0; background: transparent; font: inherit; font-size: 11px; font-weight: 800; padding: 6px 9px; border-radius: 999px; cursor: pointer; color: var(--muted); }
 .lang-switch button.active { background: var(--ink); color: #fff; }
 @media print { .lang-switch { display: none; } }
+
+/* Kontrol peta yang lebih ramah */
+.map-chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 12px; scrollbar-width: none; }
+.map-chips button { white-space: nowrap; border: 1px solid var(--line); background: var(--card); padding: 7px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.map-chips button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #5fb3a8; }
+.map-chips button.recommended::before { background: #f6b9a5; }
+.map-chips button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.map-ctrl button { width: 42px; height: 42px; }
+.map-back { position: absolute; top: 12px; left: 12px; border: 0; background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; padding: 8px 14px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.12); cursor: pointer; }
+.map-back span { color: var(--accent); }
+.map-wheel-hint { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(29,42,47,.45); color: #fff; font-weight: 700; font-size: 15px; pointer-events: none; text-align: center; padding: 20px; }
+.map-pop { position: absolute; transform: translate(-50%, calc(-100% - 16px)); background: #fff; border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.18); padding: 12px 14px; min-width: 170px; display: flex; flex-direction: column; gap: 2px; z-index: 3; }
+.map-pop::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: translateX(-50%) rotate(45deg); }
+.map-pop b { font-size: 15px; padding-right: 18px; }
+.map-pop small { color: var(--muted); font-size: 12px; }
+.map-pop-x { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--muted); }
+.map-pop-go { margin-top: 8px; border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 700; font-size: 13px; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+@media (max-width: 640px) { .map-ctrl button { width: 38px; height: 38px; } }
+.home-menu { margin-top: 36px; }
+.home-menu-title { font-family: "Fraunces", Georgia, serif; font-size: 22px; text-align: center; margin: 0 0 4px; }
+.home-menu .menu-grid { margin-top: 14px; }
+.page-intro { color: var(--muted); margin: -6px 0 16px; font-size: 14px; }
