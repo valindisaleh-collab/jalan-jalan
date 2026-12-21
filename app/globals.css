@@ -368,6 +368,55 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   .alloc-table th:nth-child(2), .alloc-table td:nth-child(2) { display: none; }
 }
 
+/* ---------- Tips, Trip Bareng, Peta Saya ---------- */
+.cta-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.cta-row p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; min-width: 220px; }
+.cta-row .btn { display: inline-block; }
+.tip-region { margin-bottom: 26px; }
+.tip-region h3 { font-family: Fraunces, serif; font-size: 22px; margin: 0 0 12px; }
+.tip-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.tip-cat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.tip-cat h4 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.tip-cat h4 span { font-size: 11px; background: #f5efe5; color: var(--muted); padding: 2px 8px; border-radius: 999px; }
+.tip-cat ul { margin: 0; padding-left: 18px; }
+.tip-cat li { font-size: 14px; margin: 8px 0; line-height: 1.5; }
+.tip-cat li small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.tip-cat li a { color: var(--accent); }
+
+.pool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.pool { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.pool-body { padding: 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.pool-body h4 { margin: 0 0 4px; font-size: 17px; }
+.pool-body .btn { margin-top: 12px; text-align: center; }
+.slots { margin-top: 10px; }
+.slot-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.slot-bar span { display: block; height: 100%; background: var(--accent); }
+.slots small { color: var(--muted); font-size: 12px; }
+
+.mymap-intro { color: var(--muted); margin: 0 0 14px; }
+.mymap-tools { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.seg { display: inline-flex; gap: 6px; }
+.seg button.active.w { background: var(--accent-2); border-color: var(--accent-2); }
+.search.small { margin: 0; flex: 1; min-width: 180px; }
+.search.small input { padding: 10px 0; }
+.chips button.active.w { background: var(--accent-2); border-color: var(--accent-2); }
+.mymap-card { padding: 8px; }
+.mymap-card svg { width: 100%; height: auto; display: block; }
+.mymap-card path { fill: #e7dfd2; stroke: #fff; stroke-width: .5; cursor: pointer; transition: fill .15s; }
+.mymap-card path:hover { fill: #cfc4b2; }
+.mymap-card path.v { fill: var(--accent); }
+.mymap-card path.w { fill: var(--accent-2); }
+.mymap-stats { display: flex; gap: 12px; margin: 16px 0; }
+.mymap-stats div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-align: center; box-shadow: var(--shadow); }
+.mymap-stats b { display: block; font-size: 30px; color: var(--accent); }
+.mymap-stats .w b { color: var(--accent-2); }
+.mymap-stats span { color: var(--muted); font-size: 13px; }
+.mymap-lists p { font-size: 14px; margin: 6px 0; }
+.mymap-share { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-top: 16px; }
+.mymap-share .field { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; margin: 0; }
+.mymap-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
 @media print {
   @page { margin: 14mm; }
   body { background: #fff; }

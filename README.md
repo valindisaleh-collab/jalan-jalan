@@ -17,9 +17,12 @@ Semua isi website diambil dari **Google Sheet**: profil, destinasi yang sudah di
 - **Event** (opsional, info Travel Fair): `Nama`, `Tanggal Mulai`, `Tanggal Selesai`, `Kota`, `Tempat`, `Deskripsi`, `Link`, `Foto`. Tanggal boleh `2027-03-12`, `12/03/2027`, atau `12 Mar 2027`. Event yang sudah lewat otomatis pindah ke "event yang sudah lewat".
 - **Edukasi** (opsional): `Judul`, `Kategori` (misal Settingan Kamera / Gaya Foto / Preset), `Deskripsi`, `Foto`, `Link Konten`, `Link Download` (preset), `Harga`.
 - **Itinerary** (opsional): satu baris = satu kegiatan. `Trip`, `Negara`, `Kota`, `Akses` (Gratis/Berbayar), `Link Beli`, `Foto Trip`, `Hari`, `Judul Hari`, `Jam`, `Kegiatan`, `Deskripsi`, `Kategori Biaya` (Penginapan/Transport/Makan/Tiket/Lainnya), `Hemat`, `Standar`, `Mewah` (biaya per orang, boleh `1,5jt` / `150rb`), `Link`, `Link Hemat`, `Link Standar`, `Link Mewah`, `Label Link`. Halaman /itinerary menghitung total per versi, alokasi budget pengunjung, dan tombol Download PDF (lewat print browser).
+- **Tips** (opsional): `Region`, `Negara`, `Kategori`, `Tips`, `Dari`, `Link`, `Tampil` (Ya/Tidak). Halaman /tips mengelompokkan per region lalu kategori. Link Google Form untuk kirim tips: baris `form_tips` di tab Profil.
+- **Open Trip** (opsional): `Judul`, `Tujuan`, `Tanggal Mulai`, `Tanggal Selesai`, `Kuota`, `Terisi`, `Biaya`, `Host`, `Deskripsi`, `Link Gabung`, `Foto`, `Status` (Buka/Penuh/Tutup). Halaman /trip-bareng. Link form ajukan trip: baris `form_open_trip` di tab Profil.
+- /peta-saya: audience menandai negara yang sudah dikunjungi + wishlist 2027, tersimpan di browser (tanpa login), bisa disimpan jadi gambar 1080×1350 atau dibagikan lewat link.
 - Menu Travel Fair / Edukasi / Itinerary baru muncul kalau tabnya ada dan berisi minimal satu baris.
 - Tiap menu punya halaman sendiri: `/dikunjungi`, `/rekomendasi`, `/barang`, `/event`, `/edukasi`.
-- Nama tab (Profil, Destinasi, Produk, Event, Edukasi, Itinerary) dan judul kolom jangan diganti.
+- Nama tab (Profil, Destinasi, Produk, Event, Edukasi, Itinerary, Tips, Open Trip) dan judul kolom jangan diganti.
 
 ## Jalankan lokal
 ```bash
