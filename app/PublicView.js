@@ -7,6 +7,7 @@ import WorldMap from "./WorldMap";
 import Itinerary from "./Itinerary";
 import { TipsView, PoolView, MyMapView } from "./Community";
 import { TABS } from "@/lib/tabs";
+import { useT, LangSwitch } from "./Lang";
 
 const Icon = {
   instagram: (
@@ -31,8 +32,7 @@ const Icon = {
 
 
 
-const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-function fmtRange(start, end) {
+function fmtRange(start, end, BLN) {
   if (!start) return "";
   const [y1, m1, d1] = start.split("-").map(Number);
   const [y2, m2, d2] = (end || start).split("-").map(Number);
@@ -45,6 +45,8 @@ function fmtRange(start, end) {
 const todayWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 
 function EventCard({ e, past }) {
+  const t = useT();
+  const BLN = t.months;
   const [, m, d] = (e.start || "").split("-").map(Number);
   return (
     <article className={`event${past ? " past" : ""}`}>
@@ -53,10 +55,10 @@ function EventCard({ e, past }) {
       </div>
       <div className="event-body">
         <h4>{e.name}</h4>
-        <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end) : e.dateText || "Tanggal menyusul"}</p>
+        <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
         {(e.venue || e.city) && <p className="event-meta">{Icon.pin} {[e.venue, e.city].filter(Boolean).join(", ")}</p>}
         {e.description && <p className="desc">{e.description}</p>}
-        {e.link && <a className="btn-link" href={e.link} target="_blank" rel="noopener noreferrer">Info lengkap →</a>}
+        {e.link && <a className="btn-link" href={e.link} target="_blank" rel="noopener noreferrer">{t("Info lengkap →")}</a>}
       </div>
       {e.image && <div className="event-img" style={{ backgroundImage: `url(${e.image})` }} />}
     </article>
@@ -64,22 +66,23 @@ function EventCard({ e, past }) {
 }
 
 function EventList({ events, q }) {
+  const t = useT();
   const [showPast, setShowPast] = useState(false);
   const today = todayWIB();
-  const t = q.trim().toLowerCase();
-  const list = events.filter((e) => !t || `${e.name} ${e.city} ${e.venue} ${e.description}`.toLowerCase().includes(t));
+  const sq = q.trim().toLowerCase();
+  const list = events.filter((e) => !sq || `${e.name} ${e.city} ${e.venue} ${e.description}`.toLowerCase().includes(sq));
   const upcoming = list.filter((e) => !e.end || e.end >= today);
   const past = list.filter((e) => e.end && e.end < today).reverse();
-  if (!list.length) return <p className="empty">{q ? `Event “${q}” tidak ditemukan.` : "Belum ada info travel fair."}</p>;
+  if (!list.length) return <p className="empty">{q ? t("Event “{q}” tidak ditemukan.", { q }) : t("Belum ada info travel fair.")}</p>;
   return (
     <>
       {upcoming.length ? (
         <div className="event-list">{upcoming.map((e) => <EventCard key={e.id} e={e} />)}</div>
-      ) : <p className="empty">Belum ada travel fair yang akan datang. Pantau terus ya!</p>}
+      ) : <p className="empty">{t("Belum ada travel fair yang akan datang. Pantau terus ya!")}</p>}
       {past.length > 0 && (
         <>
           <button className="past-toggle" onClick={() => setShowPast(!showPast)}>
-            {showPast ? "Sembunyikan" : "Lihat"} event yang sudah lewat ({past.length})
+            {t(showPast ? "Sembunyikan event yang sudah lewat ({n})" : "Lihat event yang sudah lewat ({n})", { n: past.length })}
           </button>
           {showPast && <div className="event-list">{past.map((e) => <EventCard key={e.id} e={e} past />)}</div>}
         </>
@@ -116,10 +119,11 @@ export function fmtDate(d) {
 const hide = (e) => (e.currentTarget.style.visibility = "hidden");
 
 function Rating({ n, by }) {
+  const t = useT();
   if (!n) return null;
   return (
     <span className="rating" title={`Rating by ${by}`}>
-      <b>★ {String(n).replace(".", ",")}</b><span>/5 · Rating by {by}</span>
+      <b>★ {t.lang === "en" ? String(n) : String(n).replace(".", ",")}</b><span>{t("/5 · Rating by {by}", { by })}</span>
     </span>
   );
 }
@@ -145,24 +149,26 @@ function platform(u) {
 }
 
 function ContentLinks({ links }) {
+  const t = useT();
   return linksOf(links).map((u, i) => {
     const p = platform(u);
     return (
       <a key={i} className={`btn-link ${p.cls}`} href={u} target="_blank" rel="noopener noreferrer">
-        {p.icon}{p.icon ? (p.profile ? `Lihat ${p.name}` : `Tonton di ${p.name}`) : "Lihat konten →"}
+        {p.icon}{p.icon ? t(p.profile ? "Lihat {p}" : "Tonton di {p}", { p: p.name }) : t("Lihat konten →")}
       </a>
     );
   });
 }
 
 function PlaceCard({ d, by, showWhere, fallback }) {
+  const t = useT();
   return (
     <article className="place">
       {d.image && <div className="place-img" style={{ backgroundImage: `url(${d.image})` }} />}
       <div className="place-body">
         <div className="place-top">
           <span className="tags">
-            <span className={`kat ${d.category}`}>{d.category === "kuliner" ? "🍜 Kuliner" : "📍 Wisata"}</span>
+            <span className={`kat ${d.category}`}>{t(d.category === "kuliner" ? "🍜 Kuliner" : "📍 Wisata")}</span>
             {d.recommended && <span className="kat trend">🔥 Trending</span>}
           </span>
           {showWhere && <span className="where">{d.city}, {d.country}</span>}
@@ -171,7 +177,7 @@ function PlaceCard({ d, by, showWhere, fallback }) {
         {d.description && <p className="desc">{d.description}</p>}
         <Rating n={d.rating} by={by} />
         <div className="place-actions">
-          {d.maps && <a className="btn-maps" href={d.maps} target="_blank" rel="noopener noreferrer">{Icon.pin} Buka di Maps</a>}
+          {d.maps && <a className="btn-maps" href={d.maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {t("Buka di Maps")}</a>}
           <ContentLinks links={linksOf(d.link).length ? d.link : fallback} />
         </div>
       </div>
@@ -187,6 +193,7 @@ function bestContent(list, fallback) {
 }
 
 function AreaCard({ title, sub, image, onClick, content }) {
+  const t = useT();
   return (
     <div
       className="area"
@@ -199,7 +206,7 @@ function AreaCard({ title, sub, image, onClick, content }) {
       <span className="area-shade" />
       {content && (
         <a className="area-play" href={content} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-          ▶ Lihat konten
+          {t("▶ Lihat konten")}
         </a>
       )}
       <span className="area-text"><b>{title}</b><small>{sub}</small></span>
@@ -208,19 +215,20 @@ function AreaCard({ title, sub, image, onClick, content }) {
 }
 
 function DestBrowser({ items, nav, setNav, q, by, fallback }) {
+  const t = useT();
   const { country, city, sub } = nav;
   if (q) {
-    const t = q.trim().toLowerCase();
-    const res = items.filter((d) => `${d.name} ${d.city} ${d.country} ${d.description}`.toLowerCase().includes(t));
+    const sq = q.trim().toLowerCase();
+    const res = items.filter((d) => `${d.name} ${d.city} ${d.country} ${d.description}`.toLowerCase().includes(sq));
     return res.length ? (
       <div className="place-grid">{res.map((d) => <PlaceCard key={d.id} d={d} by={by} fallback={fallback} showWhere />)}</div>
-    ) : <p className="empty">Tidak ada hasil untuk “{q}”.</p>;
+    ) : <p className="empty">{t("Tidak ada hasil untuk “{q}”.", { q })}</p>;
   }
-  if (!items.length) return <p className="empty">Belum ada destinasi.</p>;
+  if (!items.length) return <p className="empty">{t("Belum ada destinasi.")}</p>;
 
   const crumbs = (
     <div className="crumbs">
-      <button onClick={() => setNav({})}>🌏 Semua Negara</button>
+      <button onClick={() => setNav({})}>{t("🌏 Semua Negara")}</button>
       {country && <><span>›</span><button onClick={() => setNav({ country })} disabled={!city}>{country}</button></>}
       {city && <><span>›</span><b>{city}</b></>}
     </div>
@@ -231,7 +239,7 @@ function DestBrowser({ items, nav, setNav, q, by, fallback }) {
       <div className="area-grid">
         {groupBy(items, "country").map(([c, list]) => {
           const nCity = new Set(list.map((x) => x.city)).size;
-          return <AreaCard key={c} title={c} sub={`${nCity} kota · ${list.length} tempat`} image={firstImage(list)} onClick={() => setNav({ country: c })} />;
+          return <AreaCard key={c} title={c} sub={t("{n} kota · {m} tempat", { n: nCity, m: list.length })} image={firstImage(list)} onClick={() => setNav({ country: c })} />;
         })}
       </div>
     );
@@ -245,7 +253,7 @@ function DestBrowser({ items, nav, setNav, q, by, fallback }) {
         <div className="area-grid">
           {groupBy(inCountry, "city").map(([c, list]) => {
             const k = list.filter((x) => x.category === "kuliner").length;
-            return <AreaCard key={c} title={c} sub={`${k} kuliner · ${list.length - k} wisata`} image={firstImage(list)} content={bestContent(list, fallback)} onClick={() => setNav({ country, city: c })} />;
+            return <AreaCard key={c} title={c} sub={t("{k} kuliner · {w} wisata", { k, w: list.length - k })} image={firstImage(list)} content={bestContent(list, fallback)} onClick={() => setNav({ country, city: c })} />;
           })}
         </div>
       </>
@@ -261,17 +269,18 @@ function DestBrowser({ items, nav, setNav, q, by, fallback }) {
     <>
       {crumbs}
       <div className="subtabs">
-        <button className={active === "wisata" ? "active" : ""} onClick={() => setNav({ country, city, sub: "wisata" })}>📍 Destinasi Wisata <span>{wisata.length}</span></button>
-        <button className={active === "kuliner" ? "active" : ""} onClick={() => setNav({ country, city, sub: "kuliner" })}>🍜 Kuliner <span>{kuliner.length}</span></button>
+        <button className={active === "wisata" ? "active" : ""} onClick={() => setNav({ country, city, sub: "wisata" })}>{t("📍 Destinasi Wisata")} <span>{wisata.length}</span></button>
+        <button className={active === "kuliner" ? "active" : ""} onClick={() => setNav({ country, city, sub: "kuliner" })}>{t("🍜 Kuliner")} <span>{kuliner.length}</span></button>
       </div>
       {list.length ? (
         <div className="place-grid">{list.map((d) => <PlaceCard key={d.id} d={d} by={by} fallback={fallback} />)}</div>
-      ) : <p className="empty">Belum ada {active === "kuliner" ? "kuliner" : "destinasi wisata"} di {city}.</p>}
+      ) : <p className="empty">{t(active === "kuliner" ? "Belum ada kuliner di {city}." : "Belum ada destinasi wisata di {city}.", { city })}</p>}
     </>
   );
 }
 
 function ProductCard({ p }) {
+  const t = useT();
   const color = SHOP_COLORS[p.shop] || SHOP_COLORS.Lainnya;
   return (
     <a className="prod" href={p.url} target="_blank" rel="nofollow sponsored noopener">
@@ -284,7 +293,7 @@ function ProductCard({ p }) {
         {p.note && <p className="note">“{p.note}”</p>}
         <div className="prod-foot">
           {p.price && <strong>{p.price}</strong>}
-          <span className="buy" style={{ background: color }}>Beli di {p.shop === "Lainnya" ? "Toko" : p.shop}</span>
+          <span className="buy" style={{ background: color }}>{t("Beli di {s}", { s: p.shop === "Lainnya" ? t("Toko") : p.shop })}</span>
         </div>
       </div>
     </a>
@@ -301,6 +310,8 @@ export default function PublicView({ data, map, world, page = "home", initialNav
   const visited = destinations.filter((d) => d.visited ?? d.type === "visited");
   const recommended = destinations.filter((d) => d.recommended ?? d.type === "recommended");
   const router = useRouter();
+  const t = useT();
+  const tt = t; // dipakai di dalam .map((t) => ...) yang menamai tab "t"
 
   const tab = page;
   const [q, setQ] = useState("");
@@ -339,21 +350,22 @@ export default function PublicView({ data, map, world, page = "home", initialNav
 
   return (
     <main>
-      {data.error && <p className="sheet-err">{data.error}</p>}
+      {data.error && <p className="sheet-err">{t(data.error)}</p>}
 
       <nav className="topnav" aria-label="Menu">
         <Link href="/" className={tab === "home" ? "active" : ""}>
           <span aria-hidden>🏠</span>
-          <span className="lbl-long">Beranda</span>
-          <span className="lbl-short">Beranda</span>
+          <span className="lbl-long">{t("Beranda")}</span>
+          <span className="lbl-short">{t("Beranda")}</span>
         </Link>
         {navTabs.concat(current?.more ? [current] : []).map((t) => (
           <Link key={t.key} href={`/${t.slug}`} className={tab === t.key ? "active" : ""}>
             <span aria-hidden>{t.icon}</span>
-            <span className="lbl-long">{t.label}</span>
-            <span className="lbl-short">{t.short}</span>
+            <span className="lbl-long">{tt(t.label)}</span>
+            <span className="lbl-short">{tt(t.short)}</span>
           </Link>
         ))}
+        <LangSwitch />
       </nav>
 
       {tab === "home" ? (
@@ -366,7 +378,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
             <img className="avatar" src={profile.avatar} alt="" onError={hide} />
             <h1>{profile.name}</h1>
             {profile.handle && <p className="handle">{profile.handle}</p>}
-            {profile.bio && <p className="bio">{profile.bio}</p>}
+            {profile.bio && <p className="bio">{(t.lang === "en" && profile.bioEn) || profile.bio}</p>}
             {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
             <div className="socials">
               {socials.map((k) => (
@@ -375,16 +387,16 @@ export default function PublicView({ data, map, world, page = "home", initialNav
               {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
             </div>
             <div className="stats">
-              <div><b>{map.countryCount}</b><span>Negara</span></div>
-              <div><b>{count.visited}</b><span>Kota</span></div>
-              <div><b>{products.length}</b><span>Rekomendasi Produk</span></div>
+              <div><b>{map.countryCount}</b><span>{t("Negara")}</span></div>
+              <div><b>{count.visited}</b><span>{t("Kota")}</span></div>
+              <div><b>{products.length}</b><span>{t("Rekomendasi Produk")}</span></div>
             </div>
             <div className="menu-grid">
               {tabs.map((t) => (
                 <Link key={t.key} href={`/${t.slug}`} className="menu-card">
                   <span className="menu-icon" aria-hidden>{t.icon}</span>
-                  <b>{t.label}</b>
-                  <small>{t.key === "mymap" ? "Tandai negaramu" : `${count[t.key]} ${unit[t.key] || "kota"}`}</small>
+                  <b>{tt(t.label)}</b>
+                  <small>{t.key === "mymap" ? tt("Tandai negaramu") : `${count[t.key]} ${tt(unit[t.key] || "kota")}`}</small>
                 </Link>
               ))}
             </div>
@@ -403,12 +415,12 @@ export default function PublicView({ data, map, world, page = "home", initialNav
 
           <section className="wrap content page">
             <div className="content-head">
-              <h2>{current.icon} {current.title} {tab !== "mymap" && <span className="count">{count[tab]} {unit[tab] || "kota"}</span>}</h2>
+              <h2>{current.icon} {t(current.title)} {tab !== "mymap" && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
             </div>
             {!current.noSearch && <label className="search">
               {Icon.search}
-              <input placeholder={current.ph} value={q} onChange={(e) => setQ(e.target.value)} />
-              {q && <button type="button" className="clear" onClick={() => setQ("")} aria-label="Hapus pencarian">×</button>}
+              <input placeholder={t(current.ph)} value={q} onChange={(e) => setQ(e.target.value)} />
+              {q && <button type="button" className="clear" onClick={() => setQ("")} aria-label={t("Hapus pencarian")}>×</button>}
             </label>}
 
             {tab === "visited" && <DestBrowser items={visited} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
@@ -418,13 +430,13 @@ export default function PublicView({ data, map, world, page = "home", initialNav
               <>
                 <div className="chips">
                   {categories.map((c) => (
-                    <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c}</button>
+                    <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c === "Semua" ? t(c) : c}</button>
                   ))}
                 </div>
                 {filteredProducts.length ? (
                   <div className="prod-grid">{filteredProducts.map((p) => <ProductCard key={p.id} p={p} />)}</div>
-                ) : <p className="empty">{q ? `Produk “${q}” tidak ditemukan.` : "Belum ada produk."}</p>}
-                <p className="disclaimer">Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏</p>
+                ) : <p className="empty">{q ? t("Produk “{q}” tidak ditemukan.", { q }) : t("Belum ada produk.")}</p>}
+                <p className="disclaimer">{t("Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏")}</p>
               </>
             )}
 
@@ -441,13 +453,13 @@ export default function PublicView({ data, map, world, page = "home", initialNav
                 {eduCats.length > 2 && (
                   <div className="chips">
                     {eduCats.map((c) => (
-                      <button key={c} className={eduCat === c ? "active" : ""} onClick={() => setEduCat(c)}>{c}</button>
+                      <button key={c} className={eduCat === c ? "active" : ""} onClick={() => setEduCat(c)}>{c === "Semua" ? t(c) : c}</button>
                     ))}
                   </div>
                 )}
                 {filteredEdu.length ? (
                   <div className="place-grid">{filteredEdu.map((k) => <EduCard key={k.id} k={k} />)}</div>
-                ) : <p className="empty">{q ? `“${q}” tidak ditemukan.` : "Belum ada materi."}</p>}
+                ) : <p className="empty">{q ? t("“{q}” tidak ditemukan.", { q }) : t("Belum ada materi.")}</p>}
               </>
             )}
           </section>

@@ -428,3 +428,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   .day { break-inside: avoid; }
   .btn-aff::after { content: " (" attr(href) ")"; font-weight: 400; }
 }
+
+/* Tombol bahasa ID / EN */
+.lang-switch { display: inline-flex; margin-left: 4px; padding: 2px; border-radius: 999px; background: rgba(29,42,47,.07); align-self: center; }
+.lang-switch button { border: 0; background: transparent; font: inherit; font-size: 11px; font-weight: 800; padding: 6px 9px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.lang-switch button.active { background: var(--ink); color: #fff; }
+@media print { .lang-switch { display: none; } }

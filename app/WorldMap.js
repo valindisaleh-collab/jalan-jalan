@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "./Lang";
 
 const MAX = 14;
 
 export default function WorldMap({ map, onPickCity, onPickCountry }) {
+  const tr = useT();
   const W = map.width, H = map.height;
   const svgRef = useRef(null);
   const [t, setT] = useState({ k: 1, x: 0, y: 0 });
@@ -88,10 +90,10 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
   return (
     <section className="wrap mapwrap">
       <div className="map-head">
-        <h2>Peta Perjalanan</h2>
+        <h2>{tr("Peta Perjalanan")}</h2>
         <div className="legend">
-          <span><i className="lg visited" /> Sudah dikunjungi</span>
-          <span><i className="lg recommended" /> Rekomendasi</span>
+          <span><i className="lg visited" /> {tr("Sudah dikunjungi")}</span>
+          <span><i className="lg recommended" /> {tr("Rekomendasi")}</span>
         </div>
       </div>
       <div className="map-card">
@@ -99,7 +101,7 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label="Peta dunia destinasi"
+          aria-label={tr("Peta dunia destinasi")}
           className={zoomed ? "zoomed" : ""}
           onPointerDown={onDown}
           onPointerMove={onMove}
@@ -138,15 +140,15 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
         </svg>
         {hover && (
           <div className="map-tip" style={{ left: `${((hover.x * k + x) / W) * 100}%`, top: `${((hover.y * k + y) / H) * 100}%` }}>
-            {hover.city}, {hover.country}{hover.recommended ? " · 🔥 Rekomendasi" : ""}
+            {hover.city}, {hover.country}{hover.recommended ? ` · 🔥 ${tr("Rekomendasi")}` : ""}
           </div>
         )}
         <div className="map-ctrl">
-          <button aria-label="Perbesar" onClick={() => zoomAt(W / 2, H / 2, 1.8, true)}>+</button>
-          <button aria-label="Perkecil" onClick={() => zoomAt(W / 2, H / 2, 1 / 1.8, true)}>−</button>
-          <button aria-label="Lihat seluruh dunia" onClick={() => { setAnim(true); setT({ k: 1, x: 0, y: 0 }); }} disabled={!zoomed}>⟲</button>
+          <button aria-label={tr("Perbesar")} onClick={() => zoomAt(W / 2, H / 2, 1.8, true)}>+</button>
+          <button aria-label={tr("Perkecil")} onClick={() => zoomAt(W / 2, H / 2, 1 / 1.8, true)}>−</button>
+          <button aria-label={tr("Lihat seluruh dunia")} onClick={() => { setAnim(true); setT({ k: 1, x: 0, y: 0 }); }} disabled={!zoomed}>⟲</button>
         </div>
-        <p className="map-hint">Scroll / cubit untuk zoom · geser untuk pindah · klik negara untuk zoom ke sana</p>
+        <p className="map-hint">{tr("Scroll / cubit untuk zoom · geser untuk pindah · klik negara untuk zoom ke sana")}</p>
       </div>
     </section>
   );
