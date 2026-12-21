@@ -14,7 +14,11 @@ Semua isi website diambil dari **Google Sheet**: profil, destinasi yang sudah di
 - **Profil** `rating_by`: nama yang tampil di "Rating by …" (default Aldo).
 - **Produk**: `Nama` dan `Link Affiliate` wajib. `Toko` boleh kosong (dideteksi dari link).
 - Foto bisa berupa link gambar biasa atau link Google Drive (file harus dibagikan "Siapa saja yang memiliki link").
-- Nama tab (Profil, Destinasi, Produk) dan judul kolom jangan diganti.
+- **Event** (opsional, info Travel Fair): `Nama`, `Tanggal Mulai`, `Tanggal Selesai`, `Kota`, `Tempat`, `Deskripsi`, `Link`, `Foto`. Tanggal boleh `2027-03-12`, `12/03/2027`, atau `12 Mar 2027`. Event yang sudah lewat otomatis pindah ke "event yang sudah lewat".
+- **Edukasi** (opsional): `Judul`, `Kategori` (misal Settingan Kamera / Gaya Foto / Preset), `Deskripsi`, `Foto`, `Link Konten`, `Link Download` (preset), `Harga`.
+- Menu Travel Fair / Edukasi baru muncul kalau tabnya ada dan berisi minimal satu baris.
+- Tiap menu punya halaman sendiri: `/dikunjungi`, `/rekomendasi`, `/barang`, `/event`, `/edukasi`.
+- Nama tab (Profil, Destinasi, Produk, Event, Edukasi) dan judul kolom jangan diganti.
 
 ## Jalankan lokal
 ```bash

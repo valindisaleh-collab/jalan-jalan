@@ -1,7 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { SHOP_COLORS } from "@/lib/shops";
 import WorldMap from "./WorldMap";
+import { TABS } from "@/lib/tabs";
 
 const Icon = {
   instagram: (
@@ -24,11 +27,81 @@ const Icon = {
   ),
 };
 
-const TABS = [
-  { key: "visited", icon: "🗺️", label: "Sudah Dikunjungi", short: "Dikunjungi", title: "Jejak Perjalanan", ph: "Cari negara, kota, kuliner, tempat wisata…" },
-  { key: "recommended", icon: "🔥", label: "Rekomendasi", short: "Rekomendasi", title: "Rekomendasi Lagi Trending", ph: "Cari negara, kota, kuliner, tempat wisata…" },
-  { key: "products", icon: "🛍️", label: "Barang Favorit", short: "Barang", title: "Barang Favorit", ph: "Cari barang… (koper, adapter, sunscreen)" },
-];
+
+
+const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+function fmtRange(start, end) {
+  if (!start) return "";
+  const [y1, m1, d1] = start.split("-").map(Number);
+  const [y2, m2, d2] = (end || start).split("-").map(Number);
+  if (start === end || !end) return `${d1} ${BLN[m1 - 1]} ${y1}`;
+  if (y1 === y2 && m1 === m2) return `${d1}–${d2} ${BLN[m1 - 1]} ${y1}`;
+  if (y1 === y2) return `${d1} ${BLN[m1 - 1]} – ${d2} ${BLN[m2 - 1]} ${y1}`;
+  return `${d1} ${BLN[m1 - 1]} ${y1} – ${d2} ${BLN[m2 - 1]} ${y2}`;
+}
+// Hari ini di WIB, format YYYY-MM-DD
+const todayWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+
+function EventCard({ e, past }) {
+  const [, m, d] = (e.start || "").split("-").map(Number);
+  return (
+    <article className={`event${past ? " past" : ""}`}>
+      <div className="event-date">
+        {e.start ? <><b>{d}</b><span>{BLN[m - 1]}</span></> : <span>📅</span>}
+      </div>
+      <div className="event-body">
+        <h4>{e.name}</h4>
+        <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end) : e.dateText || "Tanggal menyusul"}</p>
+        {(e.venue || e.city) && <p className="event-meta">{Icon.pin} {[e.venue, e.city].filter(Boolean).join(", ")}</p>}
+        {e.description && <p className="desc">{e.description}</p>}
+        {e.link && <a className="btn-link" href={e.link} target="_blank" rel="noopener noreferrer">Info lengkap →</a>}
+      </div>
+      {e.image && <div className="event-img" style={{ backgroundImage: `url(${e.image})` }} />}
+    </article>
+  );
+}
+
+function EventList({ events, q }) {
+  const [showPast, setShowPast] = useState(false);
+  const today = todayWIB();
+  const t = q.trim().toLowerCase();
+  const list = events.filter((e) => !t || `${e.name} ${e.city} ${e.venue} ${e.description}`.toLowerCase().includes(t));
+  const upcoming = list.filter((e) => !e.end || e.end >= today);
+  const past = list.filter((e) => e.end && e.end < today).reverse();
+  if (!list.length) return <p className="empty">{q ? `Event “${q}” tidak ditemukan.` : "Belum ada info travel fair."}</p>;
+  return (
+    <>
+      {upcoming.length ? (
+        <div className="event-list">{upcoming.map((e) => <EventCard key={e.id} e={e} />)}</div>
+      ) : <p className="empty">Belum ada travel fair yang akan datang. Pantau terus ya!</p>}
+      {past.length > 0 && (
+        <>
+          <button className="past-toggle" onClick={() => setShowPast(!showPast)}>
+            {showPast ? "Sembunyikan" : "Lihat"} event yang sudah lewat ({past.length})
+          </button>
+          {showPast && <div className="event-list">{past.map((e) => <EventCard key={e.id} e={e} past />)}</div>}
+        </>
+      )}
+    </>
+  );
+}
+
+function EduCard({ k }) {
+  return (
+    <article className="place edu">
+      {k.image && <div className="place-img" style={{ backgroundImage: `url(${k.image})` }} />}
+      <div className="place-body">
+        <span className="tags"><span className="kat edu-kat">{k.category}</span>{k.price && <span className="kat trend">{k.price}</span>}</span>
+        <h4>{k.title}</h4>
+        {k.description && <p className="desc">{k.description}</p>}
+        <div className="place-actions">
+          {k.download && <a className="btn-maps" href={k.download} target="_blank" rel="noopener noreferrer">⬇ Download</a>}
+          {linksOf(k.link).length > 0 && <ContentLinks links={k.link} />}
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function fmtDate(d) {
   if (!d) return "";
@@ -216,118 +289,158 @@ function ProductCard({ p }) {
   );
 }
 
-export default function PublicView({ data, map }) {
+export default function PublicView({ data, map, page = "home", initialNav = {} }) {
   const { profile, products, destinations } = data;
+  const events = data.events || [];
+  const edu = data.edu || [];
   const visited = destinations.filter((d) => d.visited ?? d.type === "visited");
   const recommended = destinations.filter((d) => d.recommended ?? d.type === "recommended");
+  const router = useRouter();
 
-  const [tab, setTab] = useState("visited");
-  const [queries, setQueries] = useState({ visited: "", recommended: "", products: "" });
+  const tab = page;
+  const [q, setQ] = useState("");
   const [cat, setCat] = useState("Semua");
-  const q = queries[tab];
-  const setQ = (v) => setQueries((s) => ({ ...s, [tab]: v }));
+  const [eduCat, setEduCat] = useState("Semua");
+  const [nav, setNav] = useState(initialNav);
 
   const categories = useMemo(
     () => ["Semua", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean)))],
     [products]
   );
+  const eduCats = ["Semua", ...Array.from(new Set(edu.map((k) => k.category)))];
   const match = (text) => !q || text.toLowerCase().includes(q.trim().toLowerCase());
   const filteredProducts = products.filter(
     (p) => (cat === "Semua" || p.category === cat) && match(`${p.title} ${p.category} ${p.shop} ${p.note}`)
   );
-  const [nav, setNavAll] = useState({ visited: {}, recommended: {} });
-  const setNavFor = (key) => (v) => setNavAll((s) => ({ ...s, [key]: v }));
+  const filteredEdu = edu.filter(
+    (k) => (eduCat === "Semua" || k.category === eduCat) && match(`${k.title} ${k.category} ${k.description}`)
+  );
   const by = profile.ratingBy || "Aldo";
   const fallback = [profile.tiktok, profile.instagram].filter((u) => u && !/^https?:\/\/(www\.)?(tiktok|instagram)\.com\/?$/i.test(u)).join(" ");
 
   const socials = ["instagram", "tiktok", "youtube"].filter((k) => profile[k]);
   const current = TABS.find((t) => t.key === tab);
+  const tabs = TABS.filter((t) => (t.key !== "events" || events.length) && (t.key !== "edu" || edu.length));
 
-  const go = (key) => {
-    setTab(key);
-    document.getElementById("konten")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-  const pickCountry = (c) => {
-    const type = c.s === "recommended" ? "recommended" : "visited";
-    setQueries((s) => ({ ...s, [type]: "" }));
-    setNavAll((s) => ({ ...s, [type]: { country: c.label } }));
-    setTab(type);
-  };
   const pickPin = (p) => {
-    setQueries((s) => ({ ...s, [p.type]: "" }));
-    setNavAll((s) => ({ ...s, [p.type]: { country: p.country, city: p.city } }));
-    go(p.type);
+    const slug = TABS.find((t) => t.key === p.type)?.slug || "dikunjungi";
+    router.push(`/${slug}?negara=${encodeURIComponent(p.country)}&kota=${encodeURIComponent(p.city)}`);
   };
 
   const cityCount = (list) => new Set(list.map((d) => `${d.country}|${d.city}`.trim().toLowerCase())).size;
-  const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length };
+  const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length };
+  const unit = { products: "produk", events: "event", edu: "materi" };
 
   return (
     <main>
       {data.error && <p className="sheet-err">{data.error}</p>}
 
       <nav className="topnav" aria-label="Menu">
-        {TABS.map((t) => (
-          <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => go(t.key)}>
+        <Link href="/" className={tab === "home" ? "active" : ""}>
+          <span aria-hidden>🏠</span>
+          <span className="lbl-long">Beranda</span>
+          <span className="lbl-short">Beranda</span>
+        </Link>
+        {tabs.map((t) => (
+          <Link key={t.key} href={`/${t.slug}`} className={tab === t.key ? "active" : ""}>
             <span aria-hidden>{t.icon}</span>
             <span className="lbl-long">{t.label}</span>
             <span className="lbl-short">{t.short}</span>
-          </button>
+          </Link>
         ))}
       </nav>
 
-      <header className="hero" style={{ backgroundImage: profile.cover ? `url(${profile.cover})` : undefined }}>
-        <div className="hero-shade" />
-      </header>
+      {tab === "home" ? (
+        <>
+          <header className="hero" style={{ backgroundImage: profile.cover ? `url(${profile.cover})` : undefined }}>
+            <div className="hero-shade" />
+          </header>
 
-      <section className="profile wrap">
-        <img className="avatar" src={profile.avatar} alt="" onError={hide} />
-        <h1>{profile.name}</h1>
-        {profile.handle && <p className="handle">{profile.handle}</p>}
-        {profile.bio && <p className="bio">{profile.bio}</p>}
-        {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
-        <div className="socials">
-          {socials.map((k) => (
-            <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
-          ))}
-          {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
-        </div>
-        <div className="stats">
-          <div><b>{map.countryCount}</b><span>Negara</span></div>
-          <div><b>{count.visited}</b><span>Kota</span></div>
-          <div><b>{products.length}</b><span>Rekomendasi Produk</span></div>
-        </div>
-      </section>
-
-      <WorldMap map={map} onPickCity={pickPin} onPickCountry={pickCountry} />
-
-      <section id="konten" className="wrap content">
-        <div className="content-head">
-          <h2>{current.icon} {current.title} <span className="count">{count[tab]} {tab === "products" ? "produk" : "kota"}</span></h2>
-        </div>
-        <label className="search">
-          {Icon.search}
-          <input placeholder={current.ph} value={q} onChange={(e) => setQ(e.target.value)} />
-          {q && <button type="button" className="clear" onClick={() => setQ("")} aria-label="Hapus pencarian">×</button>}
-        </label>
-
-        {tab === "visited" && <DestBrowser items={visited} nav={nav.visited} setNav={setNavFor("visited")} q={q} by={by} fallback={fallback} />}
-        {tab === "recommended" && <DestBrowser items={recommended} nav={nav.recommended} setNav={setNavFor("recommended")} q={q} by={by} fallback={fallback} />}
-
-        {tab === "products" && (
-          <>
-            <div className="chips">
-              {categories.map((c) => (
-                <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c}</button>
+          <section className="profile wrap">
+            <img className="avatar" src={profile.avatar} alt="" onError={hide} />
+            <h1>{profile.name}</h1>
+            {profile.handle && <p className="handle">{profile.handle}</p>}
+            {profile.bio && <p className="bio">{profile.bio}</p>}
+            {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
+            <div className="socials">
+              {socials.map((k) => (
+                <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
+              ))}
+              {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
+            </div>
+            <div className="stats">
+              <div><b>{map.countryCount}</b><span>Negara</span></div>
+              <div><b>{count.visited}</b><span>Kota</span></div>
+              <div><b>{products.length}</b><span>Rekomendasi Produk</span></div>
+            </div>
+            <div className="menu-grid">
+              {tabs.map((t) => (
+                <Link key={t.key} href={`/${t.slug}`} className="menu-card">
+                  <span className="menu-icon" aria-hidden>{t.icon}</span>
+                  <b>{t.label}</b>
+                  <small>{count[t.key]} {unit[t.key] || "kota"}</small>
+                </Link>
               ))}
             </div>
-            {filteredProducts.length ? (
-              <div className="prod-grid">{filteredProducts.map((p) => <ProductCard key={p.id} p={p} />)}</div>
-            ) : <p className="empty">{q ? `Produk “${q}” tidak ditemukan.` : "Belum ada produk."}</p>}
-            <p className="disclaimer">Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏</p>
-          </>
-        )}
-      </section>
+          </section>
+
+          <WorldMap map={map} onPickCity={pickPin} />
+        </>
+      ) : (
+        <>
+          <header className="page-head wrap">
+            <Link href="/" className="mini-profile">
+              <img src={profile.avatar} alt="" onError={hide} />
+              <span><b>{profile.name}</b>{profile.handle && <small>{profile.handle}</small>}</span>
+            </Link>
+          </header>
+
+          <section className="wrap content page">
+            <div className="content-head">
+              <h2>{current.icon} {current.title} <span className="count">{count[tab]} {unit[tab] || "kota"}</span></h2>
+            </div>
+            <label className="search">
+              {Icon.search}
+              <input placeholder={current.ph} value={q} onChange={(e) => setQ(e.target.value)} />
+              {q && <button type="button" className="clear" onClick={() => setQ("")} aria-label="Hapus pencarian">×</button>}
+            </label>
+
+            {tab === "visited" && <DestBrowser items={visited} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
+            {tab === "recommended" && <DestBrowser items={recommended} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
+
+            {tab === "products" && (
+              <>
+                <div className="chips">
+                  {categories.map((c) => (
+                    <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c}</button>
+                  ))}
+                </div>
+                {filteredProducts.length ? (
+                  <div className="prod-grid">{filteredProducts.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+                ) : <p className="empty">{q ? `Produk “${q}” tidak ditemukan.` : "Belum ada produk."}</p>}
+                <p className="disclaimer">Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏</p>
+              </>
+            )}
+
+            {tab === "events" && <EventList events={events} q={q} />}
+
+            {tab === "edu" && (
+              <>
+                {eduCats.length > 2 && (
+                  <div className="chips">
+                    {eduCats.map((c) => (
+                      <button key={c} className={eduCat === c ? "active" : ""} onClick={() => setEduCat(c)}>{c}</button>
+                    ))}
+                  </div>
+                )}
+                {filteredEdu.length ? (
+                  <div className="place-grid">{filteredEdu.map((k) => <EduCard key={k.id} k={k} />)}</div>
+                ) : <p className="empty">{q ? `“${q}” tidak ditemukan.` : "Belum ada materi."}</p>}
+              </>
+            )}
+          </section>
+        </>
+      )}
 
       <footer className="wrap foot">© {new Date().getFullYear()} {profile.name}</footer>
     </main>
