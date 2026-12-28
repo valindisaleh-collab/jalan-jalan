@@ -181,9 +181,11 @@ function TripDetail({ t, by, onBack }) {
   );
 }
 
-export default function Itinerary({ trips, q, by, initialTrip }) {
+export default function Itinerary({ trips, q, by, initialTrip, open: openProp, onOpen }) {
   const tr = useT();
-  const [open, setOpen] = useState(initialTrip || "");
+  const [openState, setOpenState] = useState(initialTrip || "");
+  const open = onOpen ? openProp : openState;
+  const setOpen = onOpen || setOpenState;
   const trip = trips.find((t) => t.slug === open);
 
   const go = (slug) => {
