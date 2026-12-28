@@ -31,7 +31,7 @@ export function TipsView({ tips, q, formLink }) {
   return (
     <>
       <div className="howto">
-        <p>{tr("Tips singkat dari orang yang sudah pernah ke sana. Pilih negara di bawah, lalu baca kartunya satu per satu.")}</p>
+        <p>{tr("Tips singkat dari orang yang udah pernah ke sana. Pilih negaranya, lalu baca tipsnya.")}</p>
         {formLink && <a className="btn primary" href={formLink} target="_blank" rel="noopener noreferrer">{tr("Kirim tips kamu")}</a>}
       </div>
       {regions.length > 1 && (
@@ -72,7 +72,7 @@ export function PoolView({ pool, q, formLink }) {
   return (
     <>
       <div className="howto">
-        <p>{tr("Mau jalan tapi nggak ada teman? Pilih trip di bawah, klik Gabung untuk masuk grup, lalu kenalan dulu sama host dan peserta lain sebelum bayar.")}</p>
+        <p>{tr("Mau jalan tapi nggak ada teman? Pilih trip di bawah, klik Gabung buat masuk grup, terus kenalan dulu sama host dan peserta lain sebelum bayar.")}</p>
         {formLink && <a className="btn" href={formLink} target="_blank" rel="noopener noreferrer">{tr("Ajukan trip kamu")}</a>}
       </div>
       {upcoming.length ? (
@@ -211,6 +211,9 @@ export function MyMapView({ world }) {
   const [shared, setShared] = useState(false);
   const [preview, setPreview] = useState("");
   const svgRef = useRef(null);
+  const scrollRef = useRef(null);
+  // Di HP peta dibuat 2x lebih lebar dan bisa digeser, mulai dari Asia
+  useEffect(() => { const el = scrollRef.current; if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.72; }, [loaded]);
 
   const idx = useMemo(() => Object.fromEntries(countries.map((c, i) => [c.id, i])), [countries]);
   const onlyVisited = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v === "v"));
@@ -305,7 +308,7 @@ export function MyMapView({ world }) {
         {!shared && <h3 className="step-title"><span>1</span>{tr("Tandai negara yang sudah kamu datangi")}</h3>}
         {!shared && (
           <>
-            <p className="step-help">{tr("Klik negaranya di peta, atau cari namanya. Klik sekali lagi untuk batal.")}</p>
+            <p className="step-help"><span className="hint-desk">{tr("Klik negaranya di peta, atau cari namanya. Klik sekali lagi untuk batal.")}</span><span className="hint-touch">{tr("Ketuk negaranya di peta (geser peta ke kiri atau kanan), atau cari namanya. Ketuk lagi untuk batal.")}</span></p>
             <div className="mymap-tools">
               <label className="search small">
                 <input placeholder={tr("Cari negara…")} value={find} onChange={(e) => setFind(e.target.value)} aria-label={tr("Cari negara…")} />
@@ -322,7 +325,7 @@ export function MyMapView({ world }) {
             )}
           </>
         )}
-        <div className="map-card mymap-card">
+        <div className="map-card mymap-card" ref={scrollRef}>
           <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Peta negara")}>
             {countries.map((c) => (
               <path key={c.id} d={c.d} className={marks[c.id] || ""} onClick={() => toggle(c.id)}>

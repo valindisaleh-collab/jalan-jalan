@@ -5,10 +5,10 @@ import { useT, LangSwitch } from "./Lang";
 
 // Menu dikelompokkan biar tidak berderet panjang: tiap kelompok punya isi + satu kalimat penjelasan
 export const GROUPS = [
-  { key: "jelajah", label: "Jelajah", keys: ["visited", "recommended", "itinerary"] },
+  { key: "jelajah", label: "Makan & Jalan", keys: ["visited", "recommended", "itinerary"] },
   { key: "barang", label: "Barang", keys: ["products"] },
-  { key: "komunitas", label: "Komunitas", keys: ["tips", "pool", "mymap"] },
-  { key: "info", label: "Info & Belajar", keys: ["events", "edu"] },
+  { key: "komunitas", label: "Buat Kamu", keys: ["tips", "pool", "mymap"] },
+  { key: "info", label: "Info Lain", keys: ["events", "edu"] },
 ];
 
 const Caret = () => (
