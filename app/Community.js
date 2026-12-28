@@ -117,29 +117,110 @@ export function PoolView({ pool, q, formLink }) {
 const KEY = "peta-saya-v1";
 const YEAR = 2027;
 
+// Poster hasil Peta Saya (1080x1350, pas buat feed/story)
+async function drawPoster({ svgEl, W, H, tr, name, visited, places, total }) {
+  try { await Promise.all([document.fonts.load("700 80px Fraunces"), document.fonts.load("800 30px 'Plus Jakarta Sans'"), document.fonts.load("600 30px 'Plus Jakarta Sans'")]); } catch {}
+  const svg = svgEl.cloneNode(true);
+  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  const st = document.createElementNS("http://www.w3.org/2000/svg", "style");
+  st.textContent = "path{fill:#e9e1d3;stroke:#fff;stroke-width:.6}path.v{fill:#0f766e}";
+  svg.prepend(st);
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
+  const im = new Image();
+  await new Promise((r) => { im.onload = r; im.onerror = r; im.src = url; });
+  URL.revokeObjectURL(url);
+
+  const S = 1080, SH = 1350, INK = "#1d2a2f", TEAL = "#0f766e", RUST = "#c4472a", BG = "#faf6ef", MUTED = "#5f6e73";
+  const SERIF = "Fraunces, Georgia, serif", SANS = "'Plus Jakarta Sans', system-ui, sans-serif";
+  const cv = document.createElement("canvas"); cv.width = S; cv.height = SH;
+  const g = cv.getContext("2d");
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  const fit = (t, max) => { if (g.measureText(t).width <= max) return t; while (t && g.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; };
+  g.fillStyle = BG; g.fillRect(0, 0, S, SH);
+
+  // Judul
+  g.textAlign = "left"; g.fillStyle = RUST; g.font = `800 24px ${SANS}`;
+  g.letterSpacing = "4px"; g.fillText(tr("PETA PERJALANAN").toUpperCase(), 70, 112); g.letterSpacing = "0px";
+  g.fillStyle = INK; g.font = `700 78px ${SERIF}`;
+  g.fillText(fit(name ? tr("Peta {name}", { name }) : tr("Peta Perjalananku"), 760), 66, 196);
+
+  // Cap tahun (kayak stempel paspor)
+  g.save(); g.translate(950, 150); g.rotate(-0.2); g.strokeStyle = RUST; g.fillStyle = RUST;
+  g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 74, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.arc(0, 0, 62, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  g.textAlign = "center"; g.font = `800 15px ${SANS}`; g.fillText(tr("WISHLIST"), 0, -20);
+  g.font = `700 40px ${SERIF}`; g.fillText(String(YEAR), 0, 22); g.restore();
+
+  // Peta
+  const done = places.filter((p) => p.done), want = places.filter((p) => !p.done);
+  const mx = 60, mw = S - 120, mh = Math.min(mw * (H / W), 520), my = 250;
+  rr(mx, my, mw, mh + 40, 28); g.fillStyle = "#fff"; g.fill();
+  const iw = Math.min(mw - 40, (mh) * (W / H));
+  g.drawImage(im, mx + (mw - iw) / 2, my + 20, iw, iw * (H / W));
+
+  // Angka dalam cap
+  let y = my + mh + 80;
+  const stats = [[visited, tr("negara dikunjungi"), TEAL], [Math.round((visited / total) * 100) + "%", tr("dunia sudah dijelajah"), INK], [want.length, tr("destinasi impian"), RUST]];
+  const bw = (S - 120 - 40) / 3;
+  stats.forEach(([n, l, c], i) => {
+    const x = 60 + i * (bw + 20);
+    rr(x, y, bw, 150, 22); g.strokeStyle = c; g.lineWidth = 3; g.stroke();
+    rr(x + 8, y + 8, bw - 16, 134, 16); g.lineWidth = 1.5; g.setLineDash([5, 5]); g.stroke(); g.setLineDash([]);
+    g.textAlign = "center"; g.fillStyle = c; g.font = `700 58px ${SERIF}`; g.fillText(String(n), x + bw / 2, y + 78);
+    g.font = `600 21px ${SANS}`; g.fillStyle = MUTED; g.fillText(fit(l, bw - 30), x + bw / 2, y + 114);
+  });
+  y += 190;
+
+  // Tiket destinasi impian
+  if (places.length) {
+    const list = [...want, ...done].slice(0, 8), rows = Math.ceil(list.length / 2);
+    const th = 96 + rows * 52 + 26, tx = 60, tw = S - 120;
+    rr(tx, y, tw, th, 26); g.fillStyle = INK; g.fill();
+    g.fillStyle = BG; [[tx, y + 64], [tx + tw, y + 64]].forEach(([cx, cy]) => { g.beginPath(); g.arc(cx, cy, 16, 0, Math.PI * 2); g.fill(); });
+    g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(tx + 30, y + 64); g.lineTo(tx + tw - 30, y + 64); g.stroke(); g.setLineDash([]);
+    g.textAlign = "left"; g.fillStyle = "#f4b39f"; g.font = `800 20px ${SANS}`; g.letterSpacing = "3px";
+    g.fillText(tr("DESTINASI IMPIAN {y}", { y: YEAR }), tx + 36, y + 42); g.letterSpacing = "0px";
+    if (places.length > list.length) { g.textAlign = "right"; g.fillStyle = "rgba(255,255,255,.6)"; g.font = `600 20px ${SANS}`; g.fillText(`+${places.length - list.length}`, tx + tw - 36, y + 42); }
+    const cw = (tw - 72) / 2;
+    list.forEach((p, i) => {
+      const cx = tx + 36 + (i % 2) * cw, cy = y + 112 + Math.floor(i / 2) * 52;
+      g.textAlign = "left";
+      if (p.done) { g.fillStyle = "#5fd1c3"; g.font = `800 24px ${SANS}`; g.fillText("✓", cx, cy); }
+      else { g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2; g.beginPath(); g.arc(cx + 9, cy - 8, 9, 0, Math.PI * 2); g.stroke(); }
+      g.fillStyle = p.done ? "rgba(255,255,255,.55)" : "#fff"; g.font = `${p.done ? 500 : 700} 28px ${SANS}`;
+      g.fillText(fit(p.n, cw - 60), cx + 34, cy);
+    });
+  }
+
+  g.textAlign = "center"; g.fillStyle = MUTED; g.font = `600 24px ${SANS}`;
+  g.fillText(tr("Bikin punyamu di {url}", { url: window.location.host + window.location.pathname }), S / 2, SH - 52);
+  return cv;
+}
+
 export function MyMapView({ world }) {
   const tr = useT();
   const cname = (c) => (tr.lang === "en" ? c.id : c.name);
   const { width: W, height: H, countries } = world;
-  const [marks, setMarks] = useState({}); // id → "v" (sudah) | "w" (wishlist)
-  const [places, setPlaces] = useState([]); // [{ n: "Danau Toba", done: false }]
+  const [marks, setMarks] = useState({}); // id → "v" (sudah dikunjungi)
+  const [places, setPlaces] = useState([]); // destinasi impian: [{ n: "Danau Toba", done: false }]
   const [draft, setDraft] = useState("");
-  const [mode, setMode] = useState("v");
   const [name, setName] = useState("");
   const [find, setFind] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [shared, setShared] = useState(false);
+  const [preview, setPreview] = useState("");
   const svgRef = useRef(null);
 
   const idx = useMemo(() => Object.fromEntries(countries.map((c, i) => [c.id, i])), [countries]);
+  const onlyVisited = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v === "v"));
 
-  // Muat dari link bagikan (#v=..&w=..) atau dari penyimpanan browser
+  // Muat dari link bagikan (#v=..&p=..) atau dari penyimpanan browser
   useEffect(() => {
     const h = new URLSearchParams(window.location.hash.slice(1));
-    if (h.get("v") || h.get("w") || h.get("p")) {
+    if (h.get("v") || h.get("p")) {
       const m = {};
-      for (const [k, t] of [["v", "v"], ["w", "w"]])
-        for (const n of (h.get(k) || "").split(".").filter(Boolean)) if (countries[+n]) m[countries[+n].id] = t;
+      for (const n of (h.get("v") || "").split(".").filter(Boolean)) if (countries[+n]) m[countries[+n].id] = "v";
       setMarks(m);
       setName(h.get("n") || "");
       setPlaces((h.get("p") || "").split("|").filter(Boolean).map((x) => ({ n: x.replace(/^\+/, ""), done: x.startsWith("+") })));
@@ -147,7 +228,7 @@ export function MyMapView({ world }) {
     } else {
       try {
         const s = JSON.parse(localStorage.getItem(KEY) || "{}");
-        setMarks(s.marks || {});
+        setMarks(onlyVisited(s.marks));
         setName(s.name || "");
         setPlaces(Array.isArray(s.places) ? s.places : []);
       } catch {}
@@ -167,25 +248,18 @@ export function MyMapView({ world }) {
   const togglePlace = (i) => setPlaces((ps) => ps.map((p, j) => (j === i ? { ...p, done: !p.done } : p)));
   const removePlace = (i) => setPlaces((ps) => ps.filter((_, j) => j !== i));
 
-
   const toggle = (id) => {
     if (shared) return;
-    setMarks((m) => {
-      const n = { ...m };
-      if (n[id] === mode) delete n[id];
-      else n[id] = mode;
-      return n;
-    });
+    setMarks((m) => { const n = { ...m }; if (n[id]) delete n[id]; else n[id] = "v"; return n; });
   };
 
   const visited = countries.filter((c) => marks[c.id] === "v");
-  const wish = countries.filter((c) => marks[c.id] === "w");
   const pct = Math.round((visited.length / countries.length) * 100);
-  const hasAny = visited.length > 0 || wish.length > 0 || places.length > 0;
+  const want = places.filter((x) => !x.done);
+  const hasAny = visited.length > 0 || places.length > 0;
 
   const shareUrl = () => {
-    const enc = (list) => list.map((c) => idx[c.id]).join(".");
-    const p = new URLSearchParams({ v: enc(visited), w: enc(wish) });
+    const p = new URLSearchParams({ v: visited.map((c) => idx[c.id]).join(".") });
     if (name) p.set("n", name);
     if (places.length) p.set("p", places.map((x) => (x.done ? "+" : "") + x.n.replace(/\|/g, "/")).join("|"));
     return `${window.location.origin}${window.location.pathname}#${p}`;
@@ -195,41 +269,17 @@ export function MyMapView({ world }) {
     try { await navigator.clipboard.writeText(shareUrl()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(tr("Salin link ini:"), shareUrl()); }
   };
 
-  // Simpan sebagai gambar (buat story / feed)
+  const poster = () => drawPoster({ svgEl: svgRef.current, W, H, tr, name, visited: visited.length, places, total: countries.length });
+  // Pratinjau gambar ikut berubah setiap ada perubahan
+  useEffect(() => {
+    if (!loaded || !hasAny || !svgRef.current) { setPreview(""); return; }
+    let live = true;
+    const id = setTimeout(async () => { const cv = await poster(); if (live) setPreview(cv.toDataURL("image/jpeg", 0.85)); }, 350);
+    return () => { live = false; clearTimeout(id); };
+  }, [marks, places, name, loaded, tr.lang]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const saveImage = async () => {
-    const svg = svgRef.current.cloneNode(true);
-    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    svg.setAttribute("width", W);
-    svg.setAttribute("height", H);
-    const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
-    style.textContent = "path{fill:#e7dfd2;stroke:#fff;stroke-width:.5}path.v{fill:#0f766e}path.w{fill:#f2704e}";
-    svg.prepend(style);
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
-    const im = new Image();
-    await new Promise((r) => { im.onload = r; im.src = url; });
-    const S = 1080, cv = document.createElement("canvas");
-    cv.width = S; cv.height = 1350;
-    const g = cv.getContext("2d");
-    g.fillStyle = "#faf6ef"; g.fillRect(0, 0, S, 1350);
-    g.fillStyle = "#1d2a2f"; g.textAlign = "center";
-    g.font = "800 64px 'Plus Jakarta Sans', sans-serif";
-    g.fillText(name ? tr("Peta {name}", { name }) : tr("Peta Perjalananku"), S / 2, 230);
-    const mh = (S - 80) * (H / W);
-    g.drawImage(im, 40, 320, S - 80, mh);
-    URL.revokeObjectURL(url);
-    g.font = "700 44px 'Plus Jakarta Sans', sans-serif";
-    g.fillStyle = "#0f766e"; g.fillText(tr("✅ {n} negara dikunjungi", { n: visited.length }), S / 2, 320 + mh + 110);
-    g.fillStyle = "#f2704e"; g.fillText(tr("✨ {n} negara wishlist {y}", { n: wish.length, y: YEAR }), S / 2, 320 + mh + 180);
-    const want = places.filter((x) => !x.done).map((x) => x.n);
-    if (want.length) {
-      g.fillStyle = "#1d2a2f"; g.font = "600 32px 'Plus Jakarta Sans', sans-serif";
-      const line = want.slice(0, 6).join(" · ") + (want.length > 6 ? ` +${want.length - 6}` : "");
-      const words = line.split(" "); let row = "", yy = 320 + mh + 250;
-      for (const w of words) { const t2 = row ? row + " " + w : w; if (g.measureText(t2).width > S - 140) { g.fillText(row, S / 2, yy); row = w; yy += 46; } else row = t2; }
-      if (row) g.fillText(row, S / 2, yy);
-    }
-    g.fillStyle = "#5f6e73"; g.font = "500 30px 'Plus Jakarta Sans', sans-serif";
-    g.fillText(window.location.host + window.location.pathname, S / 2, 1350 - 60);
+    const cv = await poster();
     const a = document.createElement("a");
     a.download = "peta-perjalanan.png";
     a.href = cv.toDataURL("image/png");
@@ -238,7 +288,6 @@ export function MyMapView({ world }) {
 
   const s = find.trim().toLowerCase();
   const matches = s ? countries.filter((c) => c.name.toLowerCase().includes(s) || c.id.toLowerCase().includes(s)).slice(0, 8) : [];
-
   const SUGGEST = ["Danau Toba", "Labuan Bajo", "Raja Ampat", "Bromo", "Kyoto", "Cappadocia"].filter((x) => !places.some((p) => p.n.toLowerCase() === x.toLowerCase()));
 
   return (
@@ -253,15 +302,11 @@ export function MyMapView({ world }) {
       )}
 
       <section className="step">
-        {!shared && <h3 className="step-title"><span>1</span>{tr("Tandai negara di peta")}</h3>}
+        {!shared && <h3 className="step-title"><span>1</span>{tr("Tandai negara yang sudah kamu datangi")}</h3>}
         {!shared && (
           <>
-            <p className="step-help">{tr("Pilih mode dulu, lalu klik negaranya di peta atau cari namanya.")}</p>
+            <p className="step-help">{tr("Klik negaranya di peta, atau cari namanya. Klik sekali lagi untuk batal.")}</p>
             <div className="mymap-tools">
-              <div className="seg">
-                <button className={mode === "v" ? "active" : ""} onClick={() => setMode("v")}>{tr("Sudah dikunjungi")}</button>
-                <button className={mode === "w" ? "active w" : ""} onClick={() => setMode("w")}>{tr("Wishlist {y}", { y: YEAR })}</button>
-              </div>
               <label className="search small">
                 <input placeholder={tr("Cari negara…")} value={find} onChange={(e) => setFind(e.target.value)} aria-label={tr("Cari negara…")} />
               </label>
@@ -269,8 +314,8 @@ export function MyMapView({ world }) {
             {matches.length > 0 && (
               <div className="chips">
                 {matches.map((c) => (
-                  <button key={c.id} className={marks[c.id] ? `active ${marks[c.id]}` : ""} onClick={() => { toggle(c.id); setFind(""); }}>
-                    {marks[c.id] === "v" ? "✓ " : marks[c.id] === "w" ? "★ " : "+ "}{cname(c)}
+                  <button key={c.id} className={marks[c.id] ? "active v" : ""} onClick={() => { toggle(c.id); setFind(""); }}>
+                    {marks[c.id] ? "✓ " : "+ "}{cname(c)}
                   </button>
                 ))}
               </div>
@@ -288,23 +333,19 @@ export function MyMapView({ world }) {
         </div>
         <div className="mymap-stats">
           <div><b>{visited.length}</b><span>{tr("negara dikunjungi · {p}% dunia", { p: pct })}</span></div>
-          <div className="w"><b>{wish.length}</b><span>{tr("negara wishlist {y}", { y: YEAR })}</span></div>
-          <div className="pl"><b>{places.filter((x) => !x.done).length}</b><span>{tr("tempat impian")}</span></div>
+          <div className="pl"><b>{want.length}</b><span>{tr("destinasi impian {y}", { y: YEAR })}</span></div>
         </div>
-        {(visited.length > 0 || wish.length > 0) && (
-          <div className="mymap-lists">
-            {visited.length > 0 && <p><b>{tr("Sudah:")}</b> {visited.map(cname).join(", ")}</p>}
-            {wish.length > 0 && <p><b>{tr("Wishlist {y}:", { y: YEAR })}</b> {wish.map(cname).join(", ")}</p>}
-          </div>
+        {visited.length > 0 && (
+          <div className="mymap-lists"><p><b>{tr("Sudah:")}</b> {visited.map(cname).join(", ")}</p></div>
         )}
       </section>
 
       <section className="step">
-        {!shared && <h3 className="step-title"><span>2</span>{tr("Tulis tempat impianmu")}</h3>}
-        {shared && places.length > 0 && <h3 className="step-title">{tr("Tempat impian")}</h3>}
+        {!shared && <h3 className="step-title"><span>2</span>{tr("Tulis destinasi impianmu {y}", { y: YEAR })}</h3>}
+        {shared && places.length > 0 && <h3 className="step-title">{tr("Destinasi impian {y}", { y: YEAR })}</h3>}
         {!shared && (
           <>
-            <p className="step-help">{tr("Nggak cuma negara: tulis kota, danau, pulau, atau tempat terpencil yang mau kamu datangi.")}</p>
+            <p className="step-help">{tr("Bebas: negara, kota, danau, pulau, atau tempat terpencil. Centang kalau sudah kesampaian.")}</p>
             <form className="place-add" onSubmit={(e) => { e.preventDefault(); addPlace(draft); }}>
               <input value={draft} maxLength={40} onChange={(e) => setDraft(e.target.value)} placeholder={tr("mis. Danau Toba")} aria-label={tr("Nama tempat")} />
               <button className="btn primary" type="submit" disabled={!draft.trim()}>{tr("Tambah")}</button>
@@ -325,7 +366,7 @@ export function MyMapView({ world }) {
                   <input type="checkbox" checked={p.done} disabled={shared} onChange={() => togglePlace(i)} />
                   <span>{p.n}</span>
                 </label>
-                <small>{tr(p.done ? "sudah ke sini" : "wishlist {y}", { y: YEAR })}</small>
+                <small>{tr(p.done ? "sudah ke sini" : "impian {y}", { y: YEAR })}</small>
                 {!shared && <button type="button" className="place-del" onClick={() => removePlace(i)} aria-label={tr("Hapus {n}", { n: p.n })}>×</button>}
               </li>
             ))}
@@ -336,16 +377,21 @@ export function MyMapView({ world }) {
       {!shared && (
         <section className="step">
           <h3 className="step-title"><span>3</span>{tr("Simpan dan bagikan")}</h3>
-          <p className="step-help">{tr("Simpan jadi gambar buat story, atau salin link supaya temanmu bisa lihat petamu.")}</p>
-          <div className="mymap-share">
-            <label className="field">
-              <span>{tr("Nama kamu (buat judul gambar)")}</span>
-              <input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder={tr("mis. Rina")} />
-            </label>
-            <div className="mymap-btns">
-              <button className="btn primary" onClick={saveImage} disabled={!hasAny}>{tr("Simpan gambar")}</button>
-              <button className="btn" onClick={copyLink} disabled={!hasAny}>{tr(copied ? "Link disalin" : "Salin link")}</button>
-              {hasAny && <button className="btn" onClick={() => { setMarks({}); setPlaces([]); }}>{tr("Reset")}</button>}
+          <p className="step-help">{tr("Ini gambar yang akan kamu dapat. Simpan buat story atau feed, atau salin link supaya temanmu bisa lihat.")}</p>
+          <div className="mymap-out">
+            <div className="poster-prev">
+              {preview ? <img src={preview} alt={tr("Pratinjau gambar peta")} /> : <p>{tr("Tandai negara atau tulis destinasi dulu, nanti gambarnya muncul di sini.")}</p>}
+            </div>
+            <div className="mymap-share">
+              <label className="field">
+                <span>{tr("Nama kamu (buat judul gambar)")}</span>
+                <input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder={tr("mis. Rina")} />
+              </label>
+              <div className="mymap-btns">
+                <button className="btn primary" onClick={saveImage} disabled={!hasAny}>{tr("Simpan gambar")}</button>
+                <button className="btn" onClick={copyLink} disabled={!hasAny}>{tr(copied ? "Link disalin" : "Salin link")}</button>
+                {hasAny && <button className="btn" onClick={() => { setMarks({}); setPlaces([]); }}>{tr("Reset")}</button>}
+              </div>
             </div>
           </div>
         </section>
