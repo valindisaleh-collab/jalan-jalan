@@ -348,7 +348,6 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
       <header className="cover">
         <div className="cover-media" aria-hidden>
           {profile.cover && <img className="cover-img" src={profile.cover} alt="" fetchPriority="high" width="2398" height="640" onError={hide} />}
-          {profile.cover && <img className="cover-img cover-soft" src={profile.cover} alt="" width="2398" height="640" onError={hide} />}
           <div className="cover-shade" />
         </div>
         <div className="cover-text wrap">
