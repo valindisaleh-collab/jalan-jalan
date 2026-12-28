@@ -7,7 +7,7 @@ export async function generateMetadata() {
   const { profile } = await getData();
   const lang = await getLang();
   return {
-    title: `${profile.name} — ${lang === "en" ? "Travel Journal & Recommendations" : "Jejak Perjalanan & Rekomendasi"}`,
+    title: `${profile.name} · ${lang === "en" ? "Travel Journal & Recommendations" : "Jejak Perjalanan & Rekomendasi"}`,
     description: profile.bio,
     openGraph: { title: profile.name, description: profile.bio, images: profile.cover ? [profile.cover] : [] },
   };

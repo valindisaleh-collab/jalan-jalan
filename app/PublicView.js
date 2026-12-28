@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SHOP_COLORS } from "@/lib/shops";
@@ -322,7 +322,8 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
   const t = useT();
   const en = t.lang === "en";
   const has = (k) => tabs.some((x) => x.key === k);
-  const picks = [...recommended].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0) || (b.rating || 0) - (a.rating || 0)).slice(0, 6);
+  const picks = [...recommended].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0) || (b.rating || 0) - (a.rating || 0)).slice(0, 5);
+  const [lead, ...rest] = picks;
   const trip = trips.find((x) => x.free) || trips[0];
   const prods = products.slice(0, 4);
   const others = [
@@ -338,52 +339,95 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
   const why = (en && profile.whyEn) || profile.why || t(DEFAULT_WHY);
   const about = (en && (profile.aboutEn || profile.bioEn)) || profile.about || profile.bio;
   const partner = (en && profile.partnerEn) || profile.partner || t(DEFAULT_PARTNER);
+  const bio = (en && profile.bioEn) || profile.bio;
+  const first = profile.name.split(" ")[0];
+
+  // Muncul pelan saat discroll (sekali saja). Tanpa JS atau dengan reduced-motion, semua langsung tampil.
+  useEffect(() => {
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = [...document.querySelectorAll(".reveal")].filter((el) => el.getBoundingClientRect().top > window.innerHeight);
+    els.forEach((el) => el.classList.add("pre"));
+    const io = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   return (
     <>
-      <header className="hero" style={{ backgroundImage: profile.cover ? `url(${profile.cover})` : undefined }}>
-        <div className="hero-shade" />
+      <header className="cover">
+        {profile.cover && <img className="cover-img" src={profile.cover} alt="" fetchPriority="high" width="2398" height="640" onError={hide} />}
+        <div className="cover-shade" />
+        <div className="cover-text wrap">
+          <h1>{profile.name}</h1>
+          {bio && <p>{bio}</p>}
+        </div>
       </header>
 
       <section className="intro wrap">
-        <h1>{profile.siteName || profile.name}</h1>
-        <p className="intro-why">{why}</p>
-        <p className="intro-by">
-          <img src={profile.avatar} alt="" width="28" height="28" onError={hide} />
-          {t("oleh {name}", { name: profile.name })}{profile.handle && <span> · {profile.handle}</span>}
-        </p>
+        <div className="intro-main">
+          <p className="intro-why">{why}</p>
+          <div className="intro-by">
+            <img src={profile.avatar} alt="" width="44" height="44" onError={hide} />
+            <span><b>{profile.name}</b>{profile.handle && <small>{profile.handle}</small>}</span>
+            <span className="intro-socials">
+              {socials.map((k) => (
+                <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
+              ))}
+            </span>
+          </div>
+        </div>
         <dl className="intro-stats">
-          <div><dt>{t("Negara")}</dt><dd>{map.countryCount}</dd></div>
-          <div><dt>{t("Kota")}</dt><dd>{count.visited}</dd></div>
-          <div><dt>{t("Kuliner pilihan")}</dt><dd>{count.food}</dd></div>
+          <div><dd>{map.countryCount}</dd><dt>{t("negara sudah didatangi")}</dt></div>
+          <div><dd>{count.visited}</dd><dt>{t("kota")}</dt></div>
+          <div><dd>{count.food}</dd><dt>{t("kuliner pilihan {by}", { by })}</dt></div>
         </dl>
       </section>
 
       <WorldMap map={map} onPickCity={pickPin} head={<SecHead title="Peta perjalanan" text="Setiap titik adalah tempat yang sudah aku datangi. Klik negaranya untuk lihat kota dan tempatnya." href="/dikunjungi" more="Lihat semua jejak" />} />
 
-      {picks.length > 0 && (
-        <section className="home-sec wrap">
+      {lead && (
+        <section className="home-sec wrap reveal">
           <SecHead title="Rekomendasi tempat" text="Wisata dan kuliner yang sudah aku coba sendiri dan lolos seleksi {by}." vars={{ by }} href="/rekomendasi" more="Lihat semua rekomendasi" />
-          <div className="pick-row">
-            {picks.map((d) => (
-              <Link key={d.id} className="pick" href={`/rekomendasi?negara=${encodeURIComponent(d.country)}&kota=${encodeURIComponent(d.city)}`}>
-                <div className="pick-img" style={{ backgroundImage: d.image ? `url(${d.image})` : undefined }} />
-                <small>{t(d.category === "kuliner" ? "Kuliner" : "Wisata")} · {d.city}</small>
-                <b>{d.name}</b>
-              </Link>
-            ))}
+          <div className={`picks${rest.length ? "" : " solo"}`}>
+            <Link className="pick-lead" href={`/rekomendasi?negara=${encodeURIComponent(lead.country)}&kota=${encodeURIComponent(lead.city)}`}>
+              <div className="pick-img" style={{ backgroundImage: lead.image ? `url(${lead.image})` : undefined }} />
+              <div className="pick-lead-body">
+                <small>{t(lead.category === "kuliner" ? "Kuliner" : "Wisata")} · {[lead.city, lead.country].filter(Boolean).join(", ")}</small>
+                <h3>{lead.name}</h3>
+                {lead.description && <p>{lead.description}</p>}
+                <Rating n={lead.rating} by={by} />
+              </div>
+            </Link>
+            {rest.length > 0 && (
+              <ol className="pick-list">
+                {rest.map((d) => (
+                  <li key={d.id}>
+                    <Link href={`/rekomendasi?negara=${encodeURIComponent(d.country)}&kota=${encodeURIComponent(d.city)}`}>
+                      <span className="pick-thumb" style={{ backgroundImage: d.image ? `url(${d.image})` : undefined }} />
+                      <span><b>{d.name}</b><small>{t(d.category === "kuliner" ? "Kuliner" : "Wisata")} · {d.city}</small></span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         </section>
       )}
 
       {trip && (
-        <section className="home-sec wrap">
-          <Link className="feature" href={`/itinerary?trip=${trip.slug}`}>
-            <div className="feature-img" style={{ backgroundImage: trip.image ? `url(${trip.image})` : undefined }} />
-            <div className="feature-body">
-              <h2>{t("Itinerary & Budget")}</h2>
-              <p>{t("Rencana perjalanan per hari dengan pilihan budget Hemat, Standar, dan Mewah. Bisa disimpan jadi PDF.")}</p>
-              <p className="feature-trip"><b>{trip.title}</b> · {t("{n} hari", { n: trip.days })} · {t("mulai")} {rupiah(trip.totals.hemat.total)}</p>
+        <section className="home-sec wrap reveal">
+          <Link className="ticket" href={`/itinerary?trip=${trip.slug}`}>
+            <div className="ticket-main">
+              <p className="ticket-kicker">{t("Itinerary & Budget")}</p>
+              <h2>{trip.title}</h2>
+              <p className="ticket-desc">{t("Rencana perjalanan per hari dengan pilihan budget Hemat, Standar, dan Mewah. Bisa disimpan jadi PDF.")}</p>
+              <dl className="ticket-fields">
+                <div><dt>{t("Tujuan")}</dt><dd>{[trip.city, trip.country].filter(Boolean).join(", ") || "-"}</dd></div>
+                <div><dt>{t("Durasi")}</dt><dd>{t("{n} hari", { n: trip.days })}</dd></div>
+                <div><dt>{t("Mulai dari")}</dt><dd>{rupiah(trip.totals.hemat.total)}</dd></div>
+              </dl>
+            </div>
+            <div className="ticket-stub">
               <span className="btn-solid">{t("Lihat itinerary")}</span>
               {trips.length > 1 && <small>{t("+{n} trip lainnya", { n: trips.length - 1 })}</small>}
             </div>
@@ -392,12 +436,15 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
       )}
 
       {prods.length > 0 && (
-        <section className="home-sec wrap">
+        <section className="home-sec wrap reveal">
           <SecHead title="Barang favorit" text="Barang yang selalu aku bawa waktu traveling. Beberapa link-nya affiliate." href="/barang" more="Lihat semua barang" />
-          <div className="mini-prods">
+          <div className="shelf">
             {prods.map((p) => (
-              <a key={p.id} className="mini-prod" href={p.url} target="_blank" rel="nofollow sponsored noopener">
-                <div className="mini-prod-img">{p.image && <img src={p.image} alt="" loading="lazy" width="240" height="240" onError={hide} />}</div>
+              <a key={p.id} className="shelf-item" href={p.url} target="_blank" rel="nofollow sponsored noopener">
+                <div className="shelf-img">
+                  {p.image && <img src={p.image} alt="" loading="lazy" width="240" height="240" onError={hide} />}
+                  {p.shop && <span className="shelf-shop" style={{ background: SHOP_COLORS[p.shop] || SHOP_COLORS.Lainnya }}>{p.shop}</span>}
+                </div>
                 <span>{p.title}</span>
                 {p.price && <b>{p.price}</b>}
               </a>
@@ -407,8 +454,8 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
       )}
 
       {others.length > 0 && (
-        <section className="home-sec wrap">
-          <SecHead title="Fitur lainnya" />
+        <section className="home-sec wrap reveal more-sec">
+          <h2 className="more-title">{t("Fitur lainnya")}</h2>
           <ul className="more-list">
             {others.map((o) => (
               <li key={o.key}>
@@ -423,11 +470,11 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
         </section>
       )}
 
-      <section className="about wrap" id="tentang">
+      <section className="about wrap reveal" id="tentang">
         <div className="about-me">
-          <img className="about-avatar" src={profile.avatar} alt={profile.name} width="96" height="96" onError={hide} />
+          <img className="about-avatar" src={profile.avatar} alt={profile.name} width="120" height="120" onError={hide} />
           <div>
-            <h2>{t("Tentang {name}", { name: profile.name.split(" ")[0] })}</h2>
+            <h2>{t("Tentang {name}", { name: first })}</h2>
             {about && <p>{about}</p>}
             {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
             <div className="socials left">
@@ -438,11 +485,16 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
             </div>
           </div>
         </div>
-        <div className="partner">
-          <h3>{t("Mau kerja sama?")}</h3>
-          <p>{partner}</p>
-          {contact && <a className="btn-solid" href={contact} target="_blank" rel="noopener noreferrer">{t(mail ? "Kirim email" : "Kirim DM Instagram")}</a>}
-          {mail && <small>{mail}</small>}
+        <div className="ticket light partner">
+          <div className="ticket-main">
+            <p className="ticket-kicker">{t("Partnership")}</p>
+            <h3>{t("Mau kerja sama?")}</h3>
+            <p>{partner}</p>
+          </div>
+          <div className="ticket-stub">
+            {contact && <a className="btn-solid" href={contact} target="_blank" rel="noopener noreferrer">{t(mail ? "Kirim email" : "Kirim DM Instagram")}</a>}
+            {mail && <small>{mail}</small>}
+          </div>
         </div>
       </section>
     </>
