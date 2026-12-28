@@ -37,3 +37,9 @@ The home page counters (negara, kota, kuliner) are passport stamps: a double-lin
 
 ## Breadcrumb
 Every page except home shows `Beranda › Halaman › Negara › Kota` (or the trip name) above the title. Earlier levels are links, the current level is plain bold text.
+
+## Third motif: flight route divider
+Between home sections: a dashed curved route line with a small plane in the middle, alternating curve direction. Only as a section divider.
+
+## Fitur lainnya
+Tinted cards, one tint per feature, each showing a real preview from the Sheet (latest tip, next open trip). No empty decoration.
