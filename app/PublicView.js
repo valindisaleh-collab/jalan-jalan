@@ -347,6 +347,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
     <>
       <header className="cover">
         {profile.cover && <img className="cover-img" src={profile.cover} alt="" fetchPriority="high" width="2398" height="640" onError={hide} />}
+        <div className="cover-blur" aria-hidden />
         <div className="cover-shade" />
         <div className="cover-text wrap">
           <h1>{profile.name}</h1>
@@ -367,11 +368,15 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
             </span>
           </div>
         </div>
+        <div className="intro-side">
+          <h2>{t("Jejak {name} sejauh ini", { name: first })}</h2>
+          <p>{t("Angkanya bertambah sendiri setiap ada tempat baru di peta.")}</p>
         <dl className="intro-stats">
-          <div><dd>{map.countryCount}</dd><dt>{t("negara sudah didatangi")}</dt></div>
+          <div><dd>{map.countryCount}</dd><dt>{t("negara")}</dt></div>
           <div><dd>{count.visited}</dd><dt>{t("kota")}</dt></div>
-          <div><dd>{count.food}</dd><dt>{t("kuliner pilihan {by}", { by })}</dt></div>
+          <div><dd>{count.food}</dd><dt>{t("kuliner pilihan")}</dt></div>
         </dl>
+        </div>
       </section>
 
       <WorldMap map={map} onPickCity={pickPin} head={<SecHead title="Peta perjalanan" text="Setiap titik adalah tempat yang sudah aku datangi. Klik negaranya untuk lihat kota dan tempatnya." href="/dikunjungi" more="Lihat semua jejak" />} />
