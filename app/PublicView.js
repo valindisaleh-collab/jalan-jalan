@@ -227,13 +227,6 @@ function DestBrowser({ items, nav, setNav, q, by, fallback }) {
   }
   if (!items.length) return <p className="empty">{t("Belum ada destinasi.")}</p>;
 
-  const crumbs = (
-    <div className="crumbs">
-      <button onClick={() => setNav({})}>{t("🌏 Semua Negara")}</button>
-      {country && <><span>›</span><button onClick={() => setNav({ country })} disabled={!city}>{country}</button></>}
-      {city && <><span>›</span><b>{city}</b></>}
-    </div>
-  );
 
   if (!country) {
     return (
@@ -250,7 +243,6 @@ function DestBrowser({ items, nav, setNav, q, by, fallback }) {
   if (!city) {
     return (
       <>
-        {crumbs}
         <div className="area-grid">
           {groupBy(inCountry, "city").map(([c, list]) => {
             const k = list.filter((x) => x.category === "kuliner").length;
@@ -268,7 +260,6 @@ function DestBrowser({ items, nav, setNav, q, by, fallback }) {
   const list = active === "kuliner" ? kuliner : wisata;
   return (
     <>
-      {crumbs}
       <div className="subtabs">
         <button className={active === "wisata" ? "active" : ""} onClick={() => setNav({ country, city, sub: "wisata" })}>{t("📍 Destinasi Wisata")} <span>{wisata.length}</span></button>
         <button className={active === "kuliner" ? "active" : ""} onClick={() => setNav({ country, city, sub: "kuliner" })}>{t("🍜 Kuliner")} <span>{kuliner.length}</span></button>
@@ -501,6 +492,32 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
   );
 }
 
+// Breadcrumb situs: Beranda › Halaman › Negara › Kota (atau nama trip)
+function Breadcrumb({ items }) {
+  const t = useT();
+  const ld = {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.label, ...(it.href ? { item: it.href } : {}) })),
+  };
+  return (
+    <nav className="breadcrumb" aria-label={t("Breadcrumb")}>
+      <ol>
+        {items.map((it, i) => {
+          const last = i === items.length - 1;
+          return (
+            <li key={i}>
+              {last ? <span aria-current="page">{it.label}</span>
+                : it.onClick ? <button type="button" onClick={it.onClick}>{it.label}</button>
+                : <Link href={it.href}>{it.label}</Link>}
+            </li>
+          );
+        })}
+      </ol>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+    </nav>
+  );
+}
+
 export default function PublicView({ data, map, world, page = "home", initialNav = {} }) {
   const { profile, products, destinations } = data;
   const events = data.events || [];
@@ -519,6 +536,12 @@ export default function PublicView({ data, map, world, page = "home", initialNav
   const [cat, setCat] = useState("Semua");
   const [eduCat, setEduCat] = useState("Semua");
   const [nav, setNav] = useState(initialNav);
+  const [tripOpen, setTripOpen] = useState(initialNav.trip || "");
+  const openTrip = (slug) => {
+    setTripOpen(slug);
+    window.history.replaceState(null, "", slug ? `?trip=${encodeURIComponent(slug)}` : window.location.pathname);
+    window.scrollTo(0, 0);
+  };
 
   const categories = useMemo(
     () => ["Semua", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean)))],
@@ -550,6 +573,22 @@ export default function PublicView({ data, map, world, page = "home", initialNav
   const cityCount = (list) => new Set(list.map((d) => `${d.country}|${d.city}`.trim().toLowerCase())).size;
   const count = { food: foodPicks, visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length, itinerary: trips.length, tips: tips.length, pool: pool.length };
   const unit = { tips: "tips", pool: "open trip", mymap: "", itinerary: "trip", products: "produk", events: "event", edu: "materi" };
+
+  // Isi breadcrumb untuk halaman selain beranda
+  const crumbs = [{ label: t("Beranda"), href: "/" }];
+  if (current) {
+    const destPage = tab === "visited" || tab === "recommended";
+    const deeper = (destPage && nav.country) || (tab === "itinerary" && trips.some((x) => x.slug === tripOpen));
+    crumbs.push({ label: t(current.label), href: `/${current.slug}`, onClick: deeper ? () => (destPage ? setNav({}) : openTrip("")) : undefined });
+    if (destPage && nav.country) {
+      crumbs.push({ label: nav.country, onClick: nav.city ? () => setNav({ country: nav.country }) : undefined });
+      if (nav.city) crumbs.push({ label: nav.city });
+    }
+    if (tab === "itinerary") {
+      const tp = trips.find((x) => x.slug === tripOpen);
+      if (tp) crumbs.push({ label: tp.title });
+    }
+  }
 
   return (
     <main>
@@ -583,6 +622,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
           </header>
 
           <section className="wrap content page">
+            <Breadcrumb items={crumbs} />
             <div className="content-head">
               <h2>{current.icon} {t(current.title, { by })} {tab !== "mymap" && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
             </div>
@@ -610,7 +650,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
               </>
             )}
 
-            {tab === "itinerary" && <Itinerary trips={trips} q={q} by={by} initialTrip={initialNav.trip} />}
+            {tab === "itinerary" && <Itinerary trips={trips} q={q} by={by} open={tripOpen} onOpen={openTrip} />}
 
             {tab === "tips" && <TipsView tips={tips} q={q} formLink={profile.formTips} />}
             {tab === "pool" && <PoolView pool={pool} q={q} formLink={profile.formTrip} />}

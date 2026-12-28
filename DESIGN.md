@@ -31,3 +31,9 @@ Radius 18px for cards, 12px for buttons and images, 999px only for chips and the
 
 ## Copy
 Casual Indonesian ("aku", "kamu"), short sentences, no em dash, no emoji in headings or buttons on the home page. CTAs say what happens ("Lihat itinerary", "Kirim DM Instagram"), never "Get started".
+
+## Second motif: passport stamp
+The home page counters (negara, kota, kuliner) are passport stamps: a double-line rounded border in teal, ink and chili, each tilted slightly. Only for these counters.
+
+## Breadcrumb
+Every page except home shows `Beranda › Halaman › Negara › Kota` (or the trip name) above the title. Earlier levels are links, the current level is plain bold text.
