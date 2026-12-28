@@ -8,6 +8,7 @@ import Itinerary from "./Itinerary";
 import { TipsView, PoolView, MyMapView } from "./Community";
 import { TABS } from "@/lib/tabs";
 import { useT, LangSwitch } from "./Lang";
+import { rupiah } from "@/lib/itinerary";
 
 const Icon = {
   instagram: (
@@ -300,6 +301,154 @@ function ProductCard({ p }) {
   );
 }
 
+// ---------- Beranda: overview singkat per fitur, tiap section menuju halamannya ----------
+const DEFAULT_WHY = "Aku suka cari makanan enak sampai ke seluruh dunia. Website ini aku buat supaya kamu bisa merencanakan perjalanan sendiri dengan lebih gampang: lihat tempat yang sudah aku datangi, pakai itinerary dan budget yang sudah aku coba, dan bawa barang yang memang berguna.";
+const DEFAULT_PARTNER = "Terbuka untuk kerja sama dengan brand, hotel, tourism board, dan travel agent. Kirim pesan, aku balas secepatnya.";
+
+function SecHead({ title, text, href, more, vars }) {
+  const t = useT();
+  return (
+    <div className="sec-head">
+      <div>
+        <h2>{t(title)}</h2>
+        {text && <p>{t(text, vars)}</p>}
+      </div>
+      {href && <Link className="sec-more" href={href}>{t(more)}</Link>}
+    </div>
+  );
+}
+
+function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, count, socials, by }) {
+  const t = useT();
+  const en = t.lang === "en";
+  const has = (k) => tabs.some((x) => x.key === k);
+  const picks = [...recommended].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0) || (b.rating || 0) - (a.rating || 0)).slice(0, 6);
+  const trip = trips.find((x) => x.free) || trips[0];
+  const prods = products.slice(0, 4);
+  const others = [
+    { key: "tips", text: "Tips dari teman-teman yang sudah ke sana, dikelompokkan per negara dan region." },
+    { key: "pool", text: "Cari teman jalan buat open trip berikutnya, atau buka trip sendiri." },
+    { key: "mymap", text: "Tandai negara yang sudah kamu datangi dan wishlist 2027, lalu bagikan petanya." },
+    { key: "events", text: "Jadwal travel fair terdekat, biar nggak ketinggalan promo tiket." },
+    { key: "edu", text: "Tips kamera, gaya foto, dan preset buat konten jalan-jalanmu." },
+  ].filter((o) => has(o.key)).map((o) => ({ ...o, tab: TABS.find((x) => x.key === o.key) }));
+  const mail = profile.partnerEmail || profile.email;
+  const ig = (profile.instagram || "").match(/instagram\.com\/([^/?#]+)/i)?.[1];
+  const contact = mail ? `mailto:${mail}?subject=${encodeURIComponent("Partnership")}` : ig ? `https://ig.me/m/${ig}` : profile.instagram || profile.tiktok;
+  const why = (en && profile.whyEn) || profile.why || t(DEFAULT_WHY);
+  const about = (en && (profile.aboutEn || profile.bioEn)) || profile.about || profile.bio;
+  const partner = (en && profile.partnerEn) || profile.partner || t(DEFAULT_PARTNER);
+
+  return (
+    <>
+      <header className="hero" style={{ backgroundImage: profile.cover ? `url(${profile.cover})` : undefined }}>
+        <div className="hero-shade" />
+      </header>
+
+      <section className="intro wrap">
+        <h1>{profile.siteName || profile.name}</h1>
+        <p className="intro-why">{why}</p>
+        <p className="intro-by">
+          <img src={profile.avatar} alt="" width="28" height="28" onError={hide} />
+          {t("oleh {name}", { name: profile.name })}{profile.handle && <span> · {profile.handle}</span>}
+        </p>
+        <dl className="intro-stats">
+          <div><dt>{t("Negara")}</dt><dd>{map.countryCount}</dd></div>
+          <div><dt>{t("Kota")}</dt><dd>{count.visited}</dd></div>
+          <div><dt>{t("Kuliner pilihan")}</dt><dd>{count.food}</dd></div>
+        </dl>
+      </section>
+
+      <WorldMap map={map} onPickCity={pickPin} head={<SecHead title="Peta perjalanan" text="Setiap titik adalah tempat yang sudah aku datangi. Klik negaranya untuk lihat kota dan tempatnya." href="/dikunjungi" more="Lihat semua jejak" />} />
+
+      {picks.length > 0 && (
+        <section className="home-sec wrap">
+          <SecHead title="Rekomendasi tempat" text="Wisata dan kuliner yang sudah aku coba sendiri dan lolos seleksi {by}." vars={{ by }} href="/rekomendasi" more="Lihat semua rekomendasi" />
+          <div className="pick-row">
+            {picks.map((d) => (
+              <Link key={d.id} className="pick" href={`/rekomendasi?negara=${encodeURIComponent(d.country)}&kota=${encodeURIComponent(d.city)}`}>
+                <div className="pick-img" style={{ backgroundImage: d.image ? `url(${d.image})` : undefined }} />
+                <small>{t(d.category === "kuliner" ? "Kuliner" : "Wisata")} · {d.city}</small>
+                <b>{d.name}</b>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {trip && (
+        <section className="home-sec wrap">
+          <Link className="feature" href={`/itinerary?trip=${trip.slug}`}>
+            <div className="feature-img" style={{ backgroundImage: trip.image ? `url(${trip.image})` : undefined }} />
+            <div className="feature-body">
+              <h2>{t("Itinerary & Budget")}</h2>
+              <p>{t("Rencana perjalanan per hari dengan pilihan budget Hemat, Standar, dan Mewah. Bisa disimpan jadi PDF.")}</p>
+              <p className="feature-trip"><b>{trip.title}</b> · {t("{n} hari", { n: trip.days })} · {t("mulai")} {rupiah(trip.totals.hemat.total)}</p>
+              <span className="btn-solid">{t("Lihat itinerary")}</span>
+              {trips.length > 1 && <small>{t("+{n} trip lainnya", { n: trips.length - 1 })}</small>}
+            </div>
+          </Link>
+        </section>
+      )}
+
+      {prods.length > 0 && (
+        <section className="home-sec wrap">
+          <SecHead title="Barang favorit" text="Barang yang selalu aku bawa waktu traveling. Beberapa link-nya affiliate." href="/barang" more="Lihat semua barang" />
+          <div className="mini-prods">
+            {prods.map((p) => (
+              <a key={p.id} className="mini-prod" href={p.url} target="_blank" rel="nofollow sponsored noopener">
+                <div className="mini-prod-img">{p.image && <img src={p.image} alt="" loading="lazy" width="240" height="240" onError={hide} />}</div>
+                <span>{p.title}</span>
+                {p.price && <b>{p.price}</b>}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {others.length > 0 && (
+        <section className="home-sec wrap">
+          <SecHead title="Fitur lainnya" />
+          <ul className="more-list">
+            {others.map((o) => (
+              <li key={o.key}>
+                <Link href={`/${o.tab.slug}`}>
+                  <b>{t(o.tab.label)}</b>
+                  <span>{t(o.text)}</span>
+                  {o.key !== "mymap" && count[o.key] > 0 && <em>{count[o.key]}</em>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="about wrap" id="tentang">
+        <div className="about-me">
+          <img className="about-avatar" src={profile.avatar} alt={profile.name} width="96" height="96" onError={hide} />
+          <div>
+            <h2>{t("Tentang {name}", { name: profile.name.split(" ")[0] })}</h2>
+            {about && <p>{about}</p>}
+            {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
+            <div className="socials left">
+              {socials.map((k) => (
+                <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
+              ))}
+              {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
+            </div>
+          </div>
+        </div>
+        <div className="partner">
+          <h3>{t("Mau kerja sama?")}</h3>
+          <p>{partner}</p>
+          {contact && <a className="btn-solid" href={contact} target="_blank" rel="noopener noreferrer">{t(mail ? "Kirim email" : "Kirim DM Instagram")}</a>}
+          {mail && <small>{mail}</small>}
+        </div>
+      </section>
+    </>
+  );
+}
+
 export default function PublicView({ data, map, world, page = "home", initialNav = {} }) {
   const { profile, products, destinations } = data;
   const events = data.events || [];
@@ -347,7 +496,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
   // Kuliner yang di-approve (ditandai Rekomendasi / Pilihan) dan sudah didatangi
   const foodPicks = destinations.filter((d) => d.category === "kuliner" && d.recommended).length;
   const cityCount = (list) => new Set(list.map((d) => `${d.country}|${d.city}`.trim().toLowerCase())).size;
-  const count = { visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length, itinerary: trips.length, tips: tips.length, pool: pool.length };
+  const count = { food: foodPicks, visited: cityCount(visited), recommended: cityCount(recommended), products: products.length, events: events.filter((e) => !e.end || e.end >= todayWIB()).length, edu: edu.length, itinerary: trips.length, tips: tips.length, pool: pool.length };
   const unit = { tips: "tips", pool: "open trip", mymap: "", itinerary: "trip", products: "produk", events: "event", edu: "materi" };
 
   return (
@@ -371,45 +520,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
       </nav>
 
       {tab === "home" ? (
-        <>
-          <header className="hero" style={{ backgroundImage: profile.cover ? `url(${profile.cover})` : undefined }}>
-            <div className="hero-shade" />
-          </header>
-
-          <section className="profile wrap">
-            <img className="avatar" src={profile.avatar} alt="" onError={hide} />
-            <h1>{profile.name}</h1>
-            {profile.handle && <p className="handle">{profile.handle}</p>}
-            {profile.bio && <p className="bio">{(t.lang === "en" && profile.bioEn) || profile.bio}</p>}
-            {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
-            <div className="socials">
-              {socials.map((k) => (
-                <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
-              ))}
-              {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
-            </div>
-            <div className="stats">
-              <div><b>{map.countryCount}</b><span>{t("Negara")}</span></div>
-              <div><b>{count.visited}</b><span>{t("Kota")}</span></div>
-              <div><b>{foodPicks}</b><span>{t("Rekomendasi Kuliner")}</span></div>
-            </div>
-          </section>
-
-          <WorldMap map={map} onPickCity={pickPin} />
-
-          <section className="wrap home-menu">
-            <h2 className="home-menu-title">{t("Mau lihat apa?")}</h2>
-            <div className="menu-grid">
-              {tabs.map((t) => (
-                <Link key={t.key} href={`/${t.slug}`} className="menu-card">
-                  <span className="menu-icon" aria-hidden>{t.icon}</span>
-                  <b>{tt(t.label)}</b>
-                  <small>{t.key === "mymap" ? tt("Tandai negaramu") : `${count[t.key]} ${tt(unit[t.key] || "kota")}`}</small>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </>
+        <HomeView profile={profile} map={map} pickPin={pickPin} recommended={recommended} trips={trips} products={products} tabs={tabs} count={count} socials={socials} by={by} />
       ) : (
         <>
           <header className="page-head wrap">

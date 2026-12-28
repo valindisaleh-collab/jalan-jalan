@@ -4,7 +4,7 @@ import { useT } from "./Lang";
 
 const MAX = 14;
 
-export default function WorldMap({ map, onPickCity, onPickCountry }) {
+export default function WorldMap({ map, onPickCity, onPickCountry, head }) {
   const tr = useT();
   const W = map.width, H = map.height;
   const svgRef = useRef(null);
@@ -102,9 +102,10 @@ export default function WorldMap({ map, onPickCity, onPickCountry }) {
   const countries = [...map.countries].sort((a, b) => (a.s === b.s ? a.label.localeCompare(b.label) : a.s === "visited" ? -1 : 1));
 
   return (
-    <section className="wrap mapwrap">
+    <section className={`wrap mapwrap${head ? " home-sec" : ""}`} id={head ? "peta" : undefined}>
+      {head}
       <div className="map-head">
-        <h2>{tr("Peta Perjalanan")}</h2>
+        {!head && <h2>{tr("Peta Perjalanan")}</h2>}
         <div className="legend">
           <span><i className="lg visited" /> {tr("Sudah dikunjungi")}</span>
           <span><i className="lg recommended" /> {tr("Rekomendasi")}</span>
