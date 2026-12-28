@@ -652,3 +652,36 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .profile { margin-top: -72px; }
 .intro { margin-top: 0; padding-top: 36px; }
 @media (max-width: 640px) { .intro { padding-top: 24px; } }
+
+/* Pembatas antar section: rute penerbangan */
+.route-div { position: relative; height: 48px; margin-top: 56px; color: var(--accent); }
+.route-div > svg { position: absolute; inset: 0 20px; width: calc(100% - 40px); height: 100%; overflow: visible; }
+.route-div > svg path { fill: none; stroke: #bfae96; stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.route-plane { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-8deg); background: var(--bg); padding: 0 10px; color: var(--accent); display: grid; }
+.route-div + .home-sec, .route-div + .about { margin-top: 32px; }
+.route-div + .home-sec.mapwrap { margin-top: 32px; }
+
+/* Fitur lainnya: kartu berwarna dengan cuplikan isi asli */
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.feat { --tint: #e3efec; --ink2: var(--accent); background: var(--tint); border-radius: var(--radius); padding: 24px 22px 22px; display: flex; flex-direction: column; gap: 10px; transition: transform .25s ease; }
+.feat:hover { transform: translateY(-3px); }
+.feat-pool { --tint: #f7e3da; --ink2: var(--accent-2); }
+.feat-mymap { --tint: #efe6d3; --ink2: #7a5a1e; }
+.feat-events { --tint: #e6e7f2; --ink2: #3f4a8a; }
+.feat-edu { --tint: #f2e4ec; --ink2: #8a3f66; }
+.feat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.feat-top b { font-family: "Fraunces", Georgia, serif; font-size: 22px; }
+.feat-top em { font-style: normal; font-weight: 700; font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.feat > p { margin: 0; color: #34444a; line-height: 1.5; font-size: 15px; }
+.feat blockquote { margin: 4px 0 0; background: #fff; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.feat blockquote span { line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.feat blockquote small, .feat-trip small, .feat-map small { color: var(--muted); font-size: 13px; }
+.feat-trip { background: #fff; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.feat-trip span { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.feat-map { background: #fff; border-radius: 12px; padding: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.fm-dot { width: 22px; height: 22px; border-radius: 6px; background: #e8e1d4; }
+.fm-dot.v { background: var(--accent); } .fm-dot.w { background: #e0a43a; }
+.feat-map small { width: 100%; }
+.feat-go { margin-top: auto; padding-top: 6px; font-weight: 700; color: var(--ink2); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) { .route-div { margin-top: 40px; height: 40px; } .route-div + .home-sec, .route-div + .about { margin-top: 24px; } }
+@media (prefers-reduced-motion: reduce) { .feat { transition: none; } }
