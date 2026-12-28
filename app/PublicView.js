@@ -7,7 +7,8 @@ import WorldMap from "./WorldMap";
 import Itinerary from "./Itinerary";
 import { TipsView, PoolView, MyMapView } from "./Community";
 import { TABS } from "@/lib/tabs";
-import { useT, LangSwitch } from "./Lang";
+import { useT } from "./Lang";
+import SiteNav from "./SiteNav";
 import { rupiah } from "@/lib/itinerary";
 
 const Icon = {
@@ -622,33 +623,12 @@ export default function PublicView({ data, map, world, page = "home", initialNav
     <main>
       {data.error && <p className="sheet-err">{t(data.error)}</p>}
 
-      <nav className="topnav" aria-label="Menu">
-        <Link href="/" className={tab === "home" ? "active" : ""}>
-          <span aria-hidden>🏠</span>
-          <span className="lbl-long">{t("Beranda")}</span>
-          <span className="lbl-short">{t("Beranda")}</span>
-        </Link>
-        {navTabs.concat(current?.more ? [current] : []).map((t) => (
-          <Link key={t.key} href={`/${t.slug}`} className={tab === t.key ? "active" : ""}>
-            <span aria-hidden>{t.icon}</span>
-            <span className="lbl-long">{tt(t.label)}</span>
-            <span className="lbl-short">{tt(t.short)}</span>
-          </Link>
-        ))}
-        <LangSwitch />
-      </nav>
+      <SiteNav tabs={tabs} tab={tab} profile={profile} />
 
       {tab === "home" ? (
         <HomeView profile={profile} map={map} pickPin={pickPin} recommended={recommended} trips={trips} products={products} tabs={tabs} count={count} socials={socials} by={by} tips={tips} pool={pool} />
       ) : (
         <>
-          <header className="page-head wrap">
-            <Link href="/" className="mini-profile">
-              <img src={profile.avatar} alt="" onError={hide} />
-              <span><b>{profile.name}</b>{profile.handle && <small>{profile.handle}</small>}</span>
-            </Link>
-          </header>
-
           <section className="wrap content page">
             <Breadcrumb items={crumbs} />
             <div className="content-head">

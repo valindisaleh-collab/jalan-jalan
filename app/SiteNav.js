@@ -1,0 +1,93 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useT, LangSwitch } from "./Lang";
+
+// Menu dikelompokkan biar tidak berderet panjang: tiap kelompok punya isi + satu kalimat penjelasan
+export const GROUPS = [
+  { key: "jelajah", label: "Jelajah", keys: ["visited", "recommended", "itinerary"] },
+  { key: "barang", label: "Barang", keys: ["products"] },
+  { key: "komunitas", label: "Komunitas", keys: ["tips", "pool", "mymap"] },
+  { key: "info", label: "Info & Belajar", keys: ["events", "edu"] },
+];
+
+const Caret = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+);
+
+export default function SiteNav({ tabs, tab, profile }) {
+  const t = useT();
+  const [open, setOpen] = useState(""); // kelompok dropdown yang terbuka (desktop)
+  const [sheet, setSheet] = useState(false); // panel menu (HP)
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(""); };
+    const esc = (e) => { if (e.key === "Escape") { setOpen(""); setSheet(false); } };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
+  }, []);
+  useEffect(() => { setOpen(""); setSheet(false); }, [tab]);
+  useEffect(() => { document.body.style.overflow = sheet ? "hidden" : ""; }, [sheet]);
+
+  const groups = GROUPS.map((g) => ({ ...g, items: g.keys.map((k) => tabs.find((x) => x.key === k)).filter(Boolean) })).filter((g) => g.items.length);
+  const item = (x) => (
+    <Link key={x.key} href={`/${x.slug}`} className={"nav-item" + (tab === x.key ? " active" : "")} aria-current={tab === x.key ? "page" : undefined}>
+      <span className="nav-ic" aria-hidden>{x.icon}</span>
+      <span><b>{t(x.label)}</b>{x.desc && <small>{t(x.desc)}</small>}</span>
+    </Link>
+  );
+
+  return (
+    <header className="sitebar" ref={ref}>
+      <div className="sitebar-in">
+        <Link href="/" className="brand" aria-current={tab === "home" ? "page" : undefined}>
+          {profile.avatar && <img src={profile.avatar} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />}
+          <b>{profile.name}</b>
+        </Link>
+
+        <nav className="navgroups" aria-label="Menu">
+          <Link href="/" className={"ng-btn" + (tab === "home" ? " on" : "")}>{t("Beranda")}</Link>
+          {groups.map((g) => {
+            const on = g.items.some((x) => x.key === tab);
+            if (g.items.length === 1) {
+              const x = g.items[0];
+              return <Link key={g.key} href={`/${x.slug}`} className={"ng-btn" + (on ? " on" : "")}>{t(g.label)}</Link>;
+            }
+            return (
+              <div key={g.key} className={"ng" + (open === g.key ? " open" : "")}
+                onMouseEnter={() => setOpen(g.key)} onMouseLeave={() => setOpen((o) => (o === g.key ? "" : o))}>
+                <button type="button" className={"ng-btn" + (on ? " on" : "")} aria-expanded={open === g.key} onClick={() => setOpen((o) => (o === g.key ? "" : g.key))}>
+                  {t(g.label)} <Caret />
+                </button>
+                <div className="ng-drop">{g.items.map(item)}</div>
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="sitebar-end">
+          <LangSwitch />
+          <button type="button" className="menu-btn" aria-expanded={sheet} onClick={() => setSheet((s) => !s)}>
+            {sheet ? t("Tutup") : t("Menu")}
+          </button>
+        </div>
+      </div>
+
+      {sheet && (
+        <div className="nav-sheet">
+          <Link href="/" className={"nav-item home" + (tab === "home" ? " active" : "")}>
+            <span className="nav-ic" aria-hidden>🏠</span><span><b>{t("Beranda")}</b></span>
+          </Link>
+          {groups.map((g) => (
+            <div key={g.key} className="sheet-group">
+              <p className="sheet-label">{t(g.label)}</p>
+              {g.items.map(item)}
+            </div>
+          ))}
+        </div>
+      )}
+    </header>
+  );
+}

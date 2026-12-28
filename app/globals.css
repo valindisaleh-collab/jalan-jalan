@@ -763,3 +763,48 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .place-del { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; padding: 4px 8px; border-radius: 8px; }
 .place-del:hover { background: var(--bg); color: var(--ink); }
 @media (max-width: 640px) { .step { padding: 18px 14px 20px; border-radius: 18px; } }
+
+/* ---------- Menu atas baru: bar tetap, tidak menimpa konten, menu dikelompokkan ---------- */
+.sitebar { position: sticky; top: 0; z-index: 60; background: rgba(250,246,239,.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(29,42,47,.08); }
+.sitebar-in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 18px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: center 25%; }
+.brand b { font-family: "Fraunces", Georgia, serif; font-size: 19px; white-space: nowrap; }
+.navgroups { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.ng { position: relative; }
+.ng-btn { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); padding: 10px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .15s; }
+.ng-btn:hover, .ng.open > .ng-btn { background: rgba(29,42,47,.07); }
+.ng-btn.on { color: var(--accent); }
+.ng-btn svg { transition: transform .2s; }
+.ng.open > .ng-btn svg { transform: rotate(180deg); }
+.ng-drop { position: absolute; top: 100%; left: 50%; transform: translate(-50%, 6px); min-width: 290px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 44px rgba(29,42,47,.16);
+  opacity: 0; visibility: hidden; transition: opacity .16s, transform .16s, visibility .16s; }
+.ng-drop::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.ng.open > .ng-drop { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.nav-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; color: var(--ink); transition: background .15s; }
+.nav-item:hover { background: rgba(29,42,47,.05); }
+.nav-item.active { background: rgba(15,118,110,.09); }
+.nav-item.active b { color: var(--accent); }
+.nav-ic { font-size: 18px; line-height: 1.3; width: 24px; text-align: center; flex-shrink: 0; }
+.nav-item span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.nav-item b { font-size: 15px; }
+.nav-item small { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.sitebar-end { display: flex; align-items: center; gap: 8px; }
+.sitebar .lang-switch { margin-left: 0; }
+.menu-btn { display: none; border: 0; font: inherit; font-weight: 700; font-size: 14px; background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+.nav-sheet { display: none; }
+.topnav, .page-head { display: none !important; }
+.content.page { margin-top: 28px; }
+
+@media (max-width: 960px) {
+  .navgroups { display: none; }
+  .sitebar-end { margin-left: auto; }
+  .menu-btn { display: inline-block; }
+  .nav-sheet { display: block; position: fixed; left: 0; right: 0; top: 64px; bottom: 0; overflow-y: auto; background: var(--bg); padding: 8px 16px 40px; border-top: 1px solid var(--line); animation: sheetIn .18s ease-out; }
+  .sheet-group { margin-top: 14px; }
+  .sheet-label { margin: 0 12px 4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .nav-item.home { margin-top: 6px; }
+}
+@media (max-width: 640px) { .sitebar-in { padding: 10px 14px; gap: 10px; } .brand b { font-size: 17px; } .brand img { width: 32px; height: 32px; } }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media print { .sitebar { display: none; } }
