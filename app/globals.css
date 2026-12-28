@@ -647,3 +647,8 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .cover-text { padding-bottom: clamp(64px, 9vh, 96px); }
 .intro { margin-top: 0; padding-top: 28px; }
 @media (max-width: 640px) { .cover-text { padding-bottom: 60px; } .intro { margin-top: 0; padding-top: 20px; } }
+
+/* Kembali ke banner versi pertama (permintaan 28 Des) */
+.profile { margin-top: -72px; }
+.intro { margin-top: 0; padding-top: 36px; }
+@media (max-width: 640px) { .intro { padding-top: 24px; } }
