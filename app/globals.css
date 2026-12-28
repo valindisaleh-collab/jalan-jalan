@@ -834,3 +834,8 @@ html, body { overflow-x: clip; }
   .mymap-card { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .mymap-card svg { width: 220%; max-width: none; }
 }
+
+/* Panel menu HP: di Safari, backdrop-filter bikin position:fixed ikut ukuran bar (jadi kepotong). Pakai absolute + tinggi layar. */
+@media (max-width: 960px) {
+  .nav-sheet { position: absolute; top: 100%; left: 0; right: 0; bottom: auto; height: calc(100vh - 64px); height: calc(100dvh - 64px); overscroll-behavior: contain; }
+}
