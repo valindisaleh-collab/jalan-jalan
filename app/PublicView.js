@@ -345,29 +345,27 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
 
   return (
     <>
-      <header className="cover">
-        <div className="cover-media" aria-hidden>
-          {profile.cover && <img className="cover-img" src={profile.cover} alt="" fetchPriority="high" width="2398" height="640" onError={hide} />}
-          <div className="cover-shade" />
-        </div>
-        <div className="cover-text wrap">
-          <h1>{profile.name}</h1>
-          {bio && <p>{bio}</p>}
-        </div>
+      <header className="hero" style={{ backgroundImage: profile.cover ? `url(${profile.cover})` : undefined }}>
+        <div className="hero-shade" />
       </header>
+
+      <section className="profile wrap">
+        <img className="avatar" src={profile.avatar} alt="" width="128" height="128" onError={hide} />
+        <h1>{profile.name}</h1>
+        {profile.handle && <p className="handle">{profile.handle}</p>}
+        {bio && <p className="bio">{bio}</p>}
+        {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
+        <div className="socials">
+          {socials.map((k) => (
+            <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
+          ))}
+          {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
+        </div>
+      </section>
 
       <section className="intro wrap">
         <div className="intro-main">
           <p className="intro-why">{why}</p>
-          <div className="intro-by">
-            <img src={profile.avatar} alt="" width="44" height="44" onError={hide} />
-            <span><b>{profile.name}</b>{profile.handle && <small>{profile.handle}</small>}</span>
-            <span className="intro-socials">
-              {socials.map((k) => (
-                <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
-              ))}
-            </span>
-          </div>
         </div>
         <div className="intro-side">
           <h2>{t("Jejak {name} sejauh ini", { name: first })}</h2>
