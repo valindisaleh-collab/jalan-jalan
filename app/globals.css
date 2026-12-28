@@ -614,15 +614,18 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 }
 @media (max-width: 640px) { .breadcrumb ol, .breadcrumb a, .breadcrumb button { font-size: 13px; } .breadcrumb li + li::before { margin: 0 9px 0 6px; } }
 
-/* Banner: lebih gelap, bawahnya blur lalu memudar ke warna halaman */
-.cover { height: clamp(440px, 70vh, 680px); background: #1c2a2a; }
-.cover-img { filter: brightness(.68) saturate(1.05); }
-.cover-blur { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  -webkit-mask: linear-gradient(180deg, transparent 0%, #000 55%); mask: linear-gradient(180deg, transparent 0%, #000 55%); }
-.cover-shade { background: linear-gradient(180deg, rgba(14,20,22,.45) 0%, rgba(14,20,22,.1) 28%, rgba(14,20,22,.35) 55%, rgba(14,20,22,.55) 72%, rgba(250,246,239,.6) 90%, var(--bg) 100%); }
-.cover-text { padding-bottom: clamp(96px, 13vh, 140px); }
-.intro { padding-top: 8px; }
-@media (max-width: 640px) { .cover { height: 500px; } .cover-text { padding-bottom: 92px; } }
+/* Banner: gelap, bagian bawah makin blur, lalu seluruh foto memudar halus ke warna halaman */
+.cover { height: clamp(460px, 72vh, 700px); background: transparent; }
+.cover-media { position: absolute; inset: 0; background: #142022;
+  -webkit-mask: linear-gradient(180deg, #000 0%, #000 62%, rgba(0,0,0,.85) 74%, rgba(0,0,0,.45) 87%, transparent 100%);
+          mask: linear-gradient(180deg, #000 0%, #000 62%, rgba(0,0,0,.85) 74%, rgba(0,0,0,.45) 87%, transparent 100%); }
+.cover-img { filter: brightness(.86) saturate(1.05); }
+.cover-soft { filter: blur(18px) brightness(.78); transform: scale(1.08); animation: none;
+  -webkit-mask: linear-gradient(180deg, transparent 35%, rgba(0,0,0,.6) 60%, #000 80%); mask: linear-gradient(180deg, transparent 35%, rgba(0,0,0,.6) 60%, #000 80%); }
+.cover-shade { background: linear-gradient(180deg, rgba(10,16,18,.45) 0%, rgba(10,16,18,0) 26%, rgba(10,16,18,.12) 50%, rgba(10,16,18,.4) 75%); }
+.cover-text { padding-bottom: clamp(120px, 17vh, 170px); }
+.intro { padding-top: 0; margin-top: -40px; position: relative; }
+@media (max-width: 640px) { .cover { height: 520px; } .cover-text { padding-bottom: 120px; } .intro { margin-top: -24px; } }
 
 /* Revisi 28 Des: menu lebih besar, teks alasan lebih kecil, judul untuk angka */
 .topnav { top: 16px; right: 18px; padding: 6px; gap: 6px; }
