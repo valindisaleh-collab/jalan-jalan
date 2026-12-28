@@ -309,20 +309,6 @@ function SecHead({ title, text, href, more, vars }) {
   );
 }
 
-// Pembatas antar section: garis rute penerbangan putus-putus (motif ketiga, DESIGN.md)
-function RouteDivider({ flip }) {
-  return (
-    <div className="route-div wrap" aria-hidden>
-      <svg viewBox="0 0 1000 48" preserveAspectRatio="none">
-        <path d={flip ? "M0 12 C 250 52, 750 -8, 1000 34" : "M0 34 C 250 -8, 750 52, 1000 12"} />
-      </svg>
-      <span className="route-plane">
-        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)"/></svg>
-      </span>
-    </div>
-  );
-}
-
 function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, count, socials, by, tips = [], pool = [] }) {
   const t = useT();
   const en = t.lang === "en";
@@ -334,7 +320,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
   const others = [
     { key: "tips", text: "Tips dari teman-teman yang sudah ke sana, dikelompokkan per negara dan region." },
     { key: "pool", text: "Cari teman jalan buat open trip berikutnya, atau buka trip sendiri." },
-    { key: "mymap", text: "Tandai negara yang sudah kamu datangi dan wishlist 2027, lalu bagikan petanya." },
+    { key: "mymap", text: "Tandai negara yang sudah kamu datangi, tulis tempat impianmu buat 2027, lalu bagikan petanya." },
     { key: "events", text: "Jadwal travel fair terdekat, biar nggak ketinggalan promo tiket." },
     { key: "edu", text: "Tips kamera, gaya foto, dan preset buat konten jalan-jalanmu." },
   ].filter((o) => has(o.key)).map((o) => ({ ...o, tab: TABS.find((x) => x.key === o.key) }));
@@ -392,12 +378,10 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
         </div>
       </section>
 
-      <RouteDivider />
       <WorldMap map={map} onPickCity={pickPin} head={<SecHead title="Peta perjalanan" text="Setiap titik adalah tempat yang sudah aku datangi. Klik negaranya untuk lihat kota dan tempatnya." href="/dikunjungi" more="Lihat semua jejak" />} />
 
-      <RouteDivider flip />
       {lead && (
-        <section className="home-sec wrap reveal">
+        <section className="home-sec wrap reveal band">
           <SecHead title="Rekomendasi tempat" text="Wisata dan kuliner yang sudah aku coba sendiri dan lolos seleksi {by}." vars={{ by }} href="/rekomendasi" more="Lihat semua rekomendasi" />
           <div className={`picks${rest.length ? "" : " solo"}`}>
             <Link className="pick-lead" href={`/rekomendasi?negara=${encodeURIComponent(lead.country)}&kota=${encodeURIComponent(lead.city)}`}>
@@ -425,7 +409,6 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
         </section>
       )}
 
-      {trip && <RouteDivider />}
       {trip && (
         <section className="home-sec wrap reveal">
           <Link className="ticket" href={`/itinerary?trip=${trip.slug}`}>
@@ -447,9 +430,8 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
         </section>
       )}
 
-      {prods.length > 0 && <RouteDivider flip />}
       {prods.length > 0 && (
-        <section className="home-sec wrap reveal">
+        <section className="home-sec wrap reveal band sand">
           <SecHead title="Barang favorit" text="Barang yang selalu aku bawa waktu traveling. Beberapa link-nya affiliate." href="/barang" more="Lihat semua barang" />
           <div className="shelf">
             {prods.map((p) => (
@@ -466,7 +448,6 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
         </section>
       )}
 
-      {others.length > 0 && <RouteDivider />}
       {others.length > 0 && (
         <section className="home-sec wrap reveal">
           <SecHead title="Fitur lainnya" text="Buat kamu yang mau ikut jalan-jalan, bukan cuma nonton." />
@@ -508,8 +489,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
         </section>
       )}
 
-      <RouteDivider flip />
-      <section className="about wrap reveal" id="tentang">
+      <section className="about wrap reveal band" id="tentang">
         <div className="about-me">
           <img className="about-avatar" src={profile.avatar} alt={profile.name} width="120" height="120" onError={hide} />
           <div>
@@ -674,6 +654,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
             <div className="content-head">
               <h2>{current.icon} {t(current.title, { by })} {tab !== "mymap" && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
             </div>
+            {current.intro && <p className="page-intro">{t(current.intro, { by })}</p>}
             {!current.noSearch && <label className="search">
               {Icon.search}
               <input placeholder={t(current.ph)} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -681,7 +662,6 @@ export default function PublicView({ data, map, world, page = "home", initialNav
             </label>}
 
             {tab === "visited" && <DestBrowser items={visited} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
-            {tab === "recommended" && <p className="page-intro">{t("Cuma tempat wisata dan kuliner yang udah dicoba dan di-approve {by}.", { by })}</p>}
             {tab === "recommended" && <DestBrowser items={recommended} nav={nav} setNav={setNav} q={q} by={by} fallback={fallback} />}
 
             {tab === "products" && (
