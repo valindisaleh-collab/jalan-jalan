@@ -319,11 +319,11 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
   const trip = trips.find((x) => x.free) || trips[0];
   const prods = products.slice(0, 4);
   const others = [
-    { key: "tips", text: "Tips dari teman-teman yang sudah ke sana, dikelompokkan per negara dan region." },
-    { key: "pool", text: "Cari teman jalan buat open trip berikutnya, atau buka trip sendiri." },
-    { key: "mymap", text: "Tandai negara yang sudah kamu datangi, tulis tempat impianmu buat 2027, lalu bagikan petanya." },
-    { key: "events", text: "Jadwal travel fair terdekat, biar nggak ketinggalan promo tiket." },
-    { key: "edu", text: "Tips kamera, gaya foto, dan preset buat konten jalan-jalanmu." },
+    { key: "tips", text: "Tips singkat dari orang yang udah ke sana, dikelompokkan per negara." },
+    { key: "pool", text: "Gabung open trip bareng orang baru, atau buka trip kamu sendiri." },
+    { key: "mymap", text: "Tandai negara yang udah kamu datangi, tulis tempat impianmu buat 2027, lalu bagikan petanya." },
+    { key: "events", text: "Jadwal travel fair terdekat, biar nggak ketinggalan tiket murah." },
+    { key: "edu", text: "Tips kamera, gaya foto, dan preset buat konten makanan dan jalan-jalanmu." },
   ].filter((o) => has(o.key)).map((o) => ({ ...o, tab: TABS.find((x) => x.key === o.key) }));
   const mail = profile.partnerEmail || profile.email;
   const ig = (profile.instagram || "").match(/instagram\.com\/([^/?#]+)/i)?.[1];
@@ -370,20 +370,20 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
         </div>
         <div className="intro-side">
           <h2>{t("Jejak {name} sejauh ini", { name: first })}</h2>
-          <p>{t("Angkanya bertambah sendiri setiap ada tempat baru di peta.")}</p>
+          <p>{t("Angkanya nambah sendiri tiap ada tempat baru.")}</p>
         <dl className="intro-stats">
           <div><dd>{map.countryCount}</dd><dt>{t("negara")}</dt></div>
           <div><dd>{count.visited}</dd><dt>{t("kota")}</dt></div>
-          <div><dd>{count.food}</dd><dt>{t("kuliner pilihan")}</dt></div>
+          <div><dd>{count.food}</dd><dt>{t("tempat makan pilihan")}</dt></div>
         </dl>
         </div>
       </section>
 
-      <WorldMap map={map} onPickCity={pickPin} head={<SecHead title="Peta perjalanan" text="Setiap titik adalah tempat yang sudah aku datangi. Klik negaranya untuk lihat kota dan tempatnya." href="/dikunjungi" more="Lihat semua jejak" />} />
+      <WorldMap map={map} onPickCity={pickPin} head={<SecHead title="Peta makan & jalan-jalan" text="Setiap titik itu kota yang udah aku datangi. Klik negaranya buat lihat tempat makan dan tempat serunya." href="/dikunjungi" more="Lihat semua" />} />
 
       {lead && (
         <section className="home-sec wrap reveal band">
-          <SecHead title="Rekomendasi tempat" text="Wisata dan kuliner yang sudah aku coba sendiri dan lolos seleksi {by}." vars={{ by }} href="/rekomendasi" more="Lihat semua rekomendasi" />
+          <SecHead title="Wajib coba" text="Makanan dan tempat yang udah aku coba sendiri dan menurut {by} paling worth it." vars={{ by }} href="/rekomendasi" more="Lihat semua" />
           <div className={`picks${rest.length ? "" : " solo"}`}>
             <Link className="pick-lead" href={`/rekomendasi?negara=${encodeURIComponent(lead.country)}&kota=${encodeURIComponent(lead.city)}`}>
               <div className="pick-img" style={{ backgroundImage: lead.image ? `url(${lead.image})` : undefined }} />
@@ -433,7 +433,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
 
       {prods.length > 0 && (
         <section className="home-sec wrap reveal band sand">
-          <SecHead title="Barang favorit" text="Barang yang selalu aku bawa waktu traveling. Beberapa link-nya affiliate." href="/barang" more="Lihat semua barang" />
+          <SecHead title="Barang bawaanku" text="Barang yang selalu aku bawa pas jalan. Beberapa link-nya affiliate." href="/barang" more="Lihat semua" />
           <div className="shelf">
             {prods.map((p) => (
               <a key={p.id} className="shelf-item" href={p.url} target="_blank" rel="nofollow sponsored noopener">
@@ -451,7 +451,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
 
       {others.length > 0 && (
         <section className="home-sec wrap reveal">
-          <SecHead title="Fitur lainnya" text="Buat kamu yang mau ikut jalan-jalan, bukan cuma nonton." />
+          <SecHead title="Buat kamu" text="Bisa kamu pakai sendiri buat rencanain trip berikutnya." />
           <div className="feat-grid">
             {others.map((o) => {
               const tip = o.key === "tips" && tips[0];
@@ -479,7 +479,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
                   {o.key === "mymap" && (
                     <div className="feat-map" aria-hidden>
                       <span className="fm-dot v" /><span className="fm-dot w" /><span className="fm-dot v" /><span className="fm-dot w" /><span className="fm-dot" />
-                      <small>{t("Sudah · Wishlist 2027")}</small>
+                      <small>{t("Negara yang udah didatangi")}</small>
                     </div>
                   )}
                   <span className="feat-go">{t(o.key === "mymap" ? "Bikin petaku" : o.key === "pool" ? "Lihat open trip" : o.key === "tips" ? "Baca semua tips" : "Buka")}</span>

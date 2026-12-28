@@ -95,6 +95,16 @@ export default function WorldMap({ map, onPickCity, onPickCountry, head }) {
   };
   const wasDrag = () => drag.current.moved > 6;
 
+  // Di HP peta dunia terlalu kecil: langsung zoom ke negara-negara yang sudah didatangi
+  useEffect(() => {
+    if (window.innerWidth > 640 || !map.countries.length) return;
+    const bs = map.countries.map((c) => c.b).filter(Boolean);
+    if (!bs.length) return;
+    const pad = 30;
+    zoomTo([Math.min(...bs.map((b) => b[0])) - pad, Math.min(...bs.map((b) => b[1])) - pad, Math.max(...bs.map((b) => b[2])) + pad, Math.max(...bs.map((b) => b[3])) + pad]);
+    setAnim(false);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const { k, x, y } = t;
   const zoomed = k > 1.01;
   const reset = () => { setAnim(true); setT({ k: 1, x: 0, y: 0 }); setFocus(""); setSel(null); };
@@ -183,7 +193,7 @@ export default function WorldMap({ map, onPickCity, onPickCountry, head }) {
           <button aria-label={tr("Perkecil")} title={tr("Perkecil")} onClick={() => zoomAt(W / 2, H / 2, 1 / 1.8, true)} disabled={!zoomed}>−</button>
           <button aria-label={tr("Lihat seluruh dunia")} title={tr("Lihat seluruh dunia")} onClick={reset} disabled={!zoomed}>🌏</button>
         </div>
-        <p className="map-hint">{tr("Klik negara atau pin kota · geser untuk pindah · tombol + / − untuk zoom")}</p>
+        <p className="map-hint"><span className="hint-desk">{tr("Klik negara atau pin kota · geser untuk pindah · tombol + / − untuk zoom")}</span><span className="hint-touch">{tr("Ketuk titik kota untuk lihat tempatnya. Geser untuk pindah, cubit atau pakai tombol untuk zoom.")}</span></p>
       </div>
     </section>
   );

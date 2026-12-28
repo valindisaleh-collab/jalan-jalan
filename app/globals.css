@@ -777,7 +777,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .ng-btn.on { color: var(--accent); }
 .ng-btn svg { transition: transform .2s; }
 .ng.open > .ng-btn svg { transform: rotate(180deg); }
-.ng-drop { position: absolute; top: 100%; left: 50%; transform: translate(-50%, 6px); min-width: 290px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 44px rgba(29,42,47,.16);
+.ng-drop { position: absolute; top: 100%; left: 50%; transform: translate(-50%, 6px); min-width: 320px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 44px rgba(29,42,47,.16);
   opacity: 0; visibility: hidden; transition: opacity .16s, transform .16s, visibility .16s; }
 .ng-drop::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
 .ng.open > .ng-drop { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
@@ -815,3 +815,22 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .poster-prev img { display: block; width: 100%; aspect-ratio: 1080 / 1350; border-radius: 10px; }
 .poster-prev p { margin: 0; aspect-ratio: 1080 / 1350; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); font-size: 14px; background: var(--bg); border-radius: 10px; }
 @media (max-width: 720px) { .mymap-out { grid-template-columns: 1fr; } .poster-prev { max-width: 340px; } }
+
+/* Peta di HP: tombol zoom pindah ke bawah peta (tidak menutupi), teks bantuan versi sentuh */
+.hint-touch { display: none; }
+@media (max-width: 640px) {
+  .hint-desk { display: none; }
+  .hint-touch { display: inline; }
+  .map-card { display: flex; flex-direction: column; }
+  .map-ctrl { position: static; order: 2; flex-direction: row; justify-content: flex-end; gap: 6px; padding: 8px 10px 0; box-shadow: none; border-radius: 0; overflow: visible; background: rgba(255,255,255,.6); border-top: 1px solid var(--line); }
+  .map-ctrl button { width: 40px; height: 36px; border: 1px solid var(--line); border-radius: 10px; }
+  .map-ctrl button:last-child { border-bottom: 1px solid var(--line); }
+  .map-hint { order: 3; border-top: 0; padding: 6px 12px 10px; font-size: 12px; }
+  .map-back { top: 8px; left: 8px; font-size: 12px; padding: 7px 12px; }
+  .map-pop { min-width: 150px; }
+}
+html, body { overflow-x: clip; }
+@media (max-width: 640px) {
+  .mymap-card { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .mymap-card svg { width: 220%; max-width: none; }
+}
