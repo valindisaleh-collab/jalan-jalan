@@ -37,7 +37,7 @@ export async function POST(req) {
   const jobs = [];
   // Link Apps Script bisa dari env Vercel, atau dari baris form_webhook di tab Profil
   let hook = process.env.SHEET_WEBHOOK_URL;
-  if (!hook) { try { const w = (await getData()).profile.formWebhook || ""; if (/^https:\/\/script\.google\.com\//.test(w)) hook = w; } catch {} }
+  if (!hook) { try { const w = (await getData({ withSecrets: true })).formWebhook || ""; if (/^https:\/\/script\.google\.com\//.test(w)) hook = w; } catch {} }
   if (hook) {
     jobs.push(fetch(hook, {
       method: "POST",
