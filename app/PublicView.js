@@ -63,7 +63,7 @@ function EventCard({ e, past }) {
           <>
             <span className="cal-m">{BLN[m - 1]} {y}</span>
             <b className="cal-d">{d}{e.end && e.end !== e.start ? <small>–{Number(e.end.split("-")[2])}</small> : null}</b>
-            <span className="cal-w">{t(WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()])}</span>
+            <span className="cal-w">{[e.start, e.end && e.end !== e.start ? e.end : ""].filter(Boolean).map((x) => { const [yy, mm, dd] = x.split("-").map(Number); return t(WEEKDAYS[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()]); }).join(" – ")}</span>
           </>
         ) : <b className="cal-d">📅</b>}
       </div>

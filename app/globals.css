@@ -1097,3 +1097,8 @@ html { background: #fff; }
   .cal-d { font-size: 30px; }
   .event .event-poster { grid-column: 1 / -1; width: 100%; }
 }
+/* kalender: rentang tanggal sama besar */
+.event-cal { width: 132px; }
+.cal-d { font-size: 34px; white-space: nowrap; }
+.cal-d small { font-size: inherit; font-weight: inherit; color: inherit; }
+@media (max-width: 640px) { .event { grid-template-columns: 108px 1fr; } .event-cal { width: 108px; } .cal-d { font-size: 27px; } }
