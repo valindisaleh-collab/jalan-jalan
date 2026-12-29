@@ -1062,3 +1062,22 @@ html { background: #fff; }
 .event-row { display: flex; gap: 14px; align-items: flex-start; width: 100%; }
 .event-poster, .event .event-poster { width: 100%; order: 0; }
 @media (max-width: 640px) { .event-list { grid-template-columns: 1fr; } }
+/* Travel Fair v3: memanjang, poster kiri, info kanan */
+.event-list { display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
+.event { flex-direction: row; align-items: stretch; gap: 24px; padding: 18px; }
+.event .event-poster { width: 240px; flex-shrink: 0; align-self: flex-start; }
+.event-row { flex: 1; min-width: 0; gap: 16px; }
+.event.has-poster .event-body { gap: 8px; }
+.event.has-poster .event-body h4 { font-size: 22px; line-height: 1.25; }
+.event.has-poster .event-meta { font-size: 14px; }
+.event.has-poster .event-body .desc { font-size: 15px; margin: 6px 0 4px; }
+.event-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; }
+.event-actions .btn-solid, .event-actions .btn-ghost { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 9px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; text-decoration: none; }
+.event-actions .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+.event-actions .btn-ghost:hover { border-color: var(--ink); }
+.event.has-poster .event-body { align-self: stretch; }
+@media (max-width: 640px) {
+  .event { flex-direction: column; gap: 14px; padding: 14px; }
+  .event .event-poster { width: 100%; }
+  .event.has-poster .event-body h4 { font-size: 18px; }
+}
