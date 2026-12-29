@@ -81,7 +81,7 @@ function prosesBaris(sh, head, r) {
   if (tgl) sh.getRange(r, tgl).setValue(status && status !== STATUS.baru ? (row[tgl - 1] || new Date()) : "");
   if (!ambil("tips")) return "";
 
-  const kode = "Form Ikutan · " + ambil("nama") + " · " + Utilities.formatDate(new Date(row[head["waktu"] - 1] || new Date()), "Asia/Jakarta", "d MMM yyyy HH:mm");
+  const kode = "Form Ikutan · " + ambil("nama") + " · " + Utilities.formatDate(new Date(row[head["waktu"] - 1] || new Date()), SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), "d MMM yyyy HH:mm");
   const tips = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Tips");
   if (!tips) return "";
   const th = kepala(tips);
@@ -101,7 +101,12 @@ function prosesBaris(sh, head, r) {
       isi("dari", ig ? (ig.startsWith("@") ? ig : "@" + ig) : ambil("nama"));
       isi("tampil", true);
       isi("masuk dari", kode);
-      tips.appendRow(baru);
+      // Baris kosong pertama setelah tips terakhir (kolom centang Tampil membuat appendRow lompat ke bawah)
+      const isiTips = tips.getRange(1, th["tips"], tips.getMaxRows(), 1).getValues();
+      let akhir = isiTips.length;
+      while (akhir > 1 && !String(isiTips[akhir - 1][0]).trim()) akhir--;
+      if (akhir + 1 > tips.getMaxRows()) tips.insertRowAfter(tips.getMaxRows());
+      tips.getRange(akhir + 1, 1, 1, baru.length).setValues([baru]);
     }
     sh.getRange(r, head["status cek"]).setValue(STATUS.masuk);
     return "masuk";
