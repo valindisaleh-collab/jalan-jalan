@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getData } from "@/lib/sheet";
 import { allCountries } from "@/lib/geo";
 import PublicView from "../PublicView";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
   const { section } = await params;
   const t = TABS.find((x) => x.slug === section);
-  return t ? { title: t.title } : {};
+  return t ? { title: t.title.replace("{by}", "Aldo") } : {};
 }
 
 export default async function Section({ params, searchParams }) {
@@ -17,8 +17,15 @@ export default async function Section({ params, searchParams }) {
   const sp = await searchParams;
   const t = TABS.find((x) => x.slug === section);
   if (!t) notFound();
-  const data = await getData();
-  const initialNav = sp.negara ? { country: sp.negara, city: sp.kota } : sp.trip ? { trip: sp.trip } : {};
+  // Kode preview & webhook tidak ikut dikirim ke browser
+  const { previewCode, formWebhook, ...data } = await getData({ withSecrets: true }); // eslint-disable-line no-unused-vars
+  // ?preview=<kode_preview> = lihat halaman yang masih ditahan (Coming soon / Sembunyi) sebelum dibuka
+  const preview = !!previewCode && sp.preview === previewCode;
+  if (preview) data.profile = { ...data.profile, sections: {} };
+  if (data.profile.sections?.[t.key] === "hidden") redirect("/");
+  const initialNav = sp.negara
+    ? { country: sp.negara, city: sp.kota, cat: sp.filter, must: sp.must === "1" }
+    : sp.trip ? { trip: sp.trip } : sp.must === "1" ? { must: true } : {};
   const world = t.key === "mymap" ? allCountries() : null;
   return <PublicView data={data} map={{ countryCount: 0 }} world={world} page={t.key} initialNav={initialNav} />;
 }

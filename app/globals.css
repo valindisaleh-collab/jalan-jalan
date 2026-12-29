@@ -62,8 +62,10 @@ a.dest:hover { transform: translateY(-3px); }
 .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
 .prod { background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; transition: .2s; }
 .prod:hover { transform: translateY(-3px); }
-.prod-img { aspect-ratio: 1; background: #f3eee6; position: relative; }
-.prod-img img { width: 100%; height: 100%; object-fit: cover; }
+/* Foto barang selalu kotak 1:1, apa pun ukuran foto aslinya */
+.prod-img { aspect-ratio: 1 / 1; background: #f3eee6; position: relative; overflow: hidden; min-height: 0; }
+.prod-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.prod-img .noimg { position: absolute; inset: 0; display: grid; place-items: center; }
 .noimg { height: 100%; display: grid; place-items: center; font-size: 48px; }
 .shop-badge { position: absolute; top: 10px; left: 10px; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
 .prod-body { padding: 12px 14px 14px; display: flex; flex-direction: column; flex: 1; }
@@ -534,7 +536,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .shelf-item { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .shelf-img { position: relative; aspect-ratio: 1; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
-.shelf-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+.shelf-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
 .shelf-item:hover .shelf-img img { transform: scale(1.04); }
 .shelf-shop { position: absolute; left: 8px; bottom: 8px; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
 .shelf-item span { line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -885,3 +887,40 @@ html, body { overflow-x: clip; }
 @media (min-width: 961px) { .collab-item { display: none; } }
 @media (max-width: 480px) { .collab-btn { display: none; } }
 #collab { scroll-margin-top: 84px; }
+
+/* Destinasi: filter, grup kota, harga, video highlight negara */
+.filters { align-items: center; }
+.filters-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+.subtabs.filters button { padding: 7px 13px; font-size: 13px; }
+.city-group { margin-bottom: 26px; }
+.city-group h3 { margin: 0 0 12px; font-family: "Fraunces", Georgia, serif; font-size: 22px; }
+.city-group h3 small { font-family: inherit; font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 6px; }
+.price { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); }
+.price b { color: var(--ink); font-size: 15px; }
+.lg.must { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 55%, transparent); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 700; text-decoration: underline; cursor: pointer; font: inherit; }
+.hl { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--ink); color: #fff; border: 0; border-radius: var(--radius); padding: 14px 18px; margin: 0 0 18px; cursor: pointer; box-shadow: var(--shadow); transition: transform .15s; }
+.hl:hover { transform: translateY(-2px); }
+.hl:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hl-play { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--accent-2); display: grid; place-items: center; font-size: 16px; padding-left: 3px; }
+.hl-text { display: flex; flex-direction: column; gap: 2px; }
+.hl-text b { font-size: 16px; }
+.hl-text small { font-size: 13px; opacity: .8; }
+.vmodal { border: 0; padding: 0; background: transparent; max-width: 94vw; overflow: visible; }
+.vmodal::backdrop { background: rgba(10, 12, 14, .78); }
+.vmodal-in { position: relative; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.vmodal iframe { border: 0; border-radius: 14px; background: #000; display: block; }
+.vmodal iframe.tall { width: min(360px, 90vw); aspect-ratio: 9 / 16; max-height: 78vh; }
+.vmodal iframe.wide { width: min(860px, 92vw); aspect-ratio: 16 / 9; }
+.vmodal-x { position: absolute; top: -14px; right: -14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; z-index: 1; box-shadow: var(--shadow); }
+.vmodal-foot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.vmodal-foot a, .vmodal-foot button { color: #fff; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.14); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.vmodal-foot button.active { background: #fff; color: var(--ink); }
+@media (max-width: 560px) { .vmodal-x { top: 6px; right: 6px; } }
+
+/* Halaman yang masih disiapkan */
+.soon { background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 36px 24px; text-align: center; max-width: 620px; margin: 10px auto 30px; }
+.soon-kicker { display: inline-block; margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2); }
+.soon h3 { margin: 0 0 10px; font-family: "Fraunces", Georgia, serif; font-size: 26px; }
+.soon p { color: var(--muted); margin: 0 auto 18px; max-width: 46ch; }
+.soon-badge { display: inline-block; font-weight: 800; font-size: 14px; padding: 10px 18px; border-radius: 999px; border: 2px dashed currentColor; }

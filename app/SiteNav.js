@@ -5,7 +5,7 @@ import { useT, LangSwitch } from "./Lang";
 
 // Menu dikelompokkan biar tidak berderet panjang: tiap kelompok punya isi + satu kalimat penjelasan
 export const GROUPS = [
-  { key: "jelajah", label: "Makan & Jalan", keys: ["visited", "recommended", "itinerary"] },
+  { key: "jelajah", label: "Makan & Jalan", keys: ["places", "itinerary"] },
   { key: "barang", label: "Barang", keys: ["products"] },
   { key: "komunitas", label: "Buat Kamu", keys: ["tips", "pool", "mymap", "join"] },
   { key: "info", label: "Info Lain", keys: ["events", "edu"] },
