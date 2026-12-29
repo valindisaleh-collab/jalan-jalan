@@ -121,15 +121,6 @@ export function fmtDate(d) {
 
 const hide = (e) => (e.currentTarget.style.visibility = "hidden");
 
-function Rating({ n, by }) {
-  const t = useT();
-  if (!n) return null;
-  return (
-    <span className="rating" title={`Rating by ${by}`}>
-      <b>★ {t.lang === "en" ? String(n) : String(n).replace(".", ",")}</b><span>{t("/5 · Rating by {by}", { by })}</span>
-    </span>
-  );
-}
 
 const firstImage = (list) => list.find((x) => x.image)?.image;
 
@@ -228,7 +219,7 @@ function PlaceCard({ d, by, showWhere }) {
         </div>
         <h4>{d.name}</h4>
         {d.description && <p className="desc">{d.description}</p>}
-        {food ? <Price v={d.price} /> : <Rating n={d.rating} by={by} />}
+        <Price v={d.price} />
         <div className="place-actions">
           {d.maps && <a className="btn-maps" href={d.maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {t("Buka di Maps")}</a>}
         </div>
@@ -265,7 +256,7 @@ function AreaCard({ title, sub, image, onClick }) {
 function priceLow(s) {
   const t = String(s || "").toLowerCase();
   if (!t) return Infinity;
-  if (/^\s*(<|di bawah|dibawah|under)/.test(t)) return 0;
+  if (/^\s*(<|di bawah|dibawah|under|gratis|free)/.test(t)) return 0;
   const m = t.replace(/(\d)[.,](?=\d{3})/g, "$1").match(/(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?/);
   if (!m) return Infinity;
   const n = parseFloat(m[1].replace(",", "."));
@@ -274,7 +265,6 @@ function priceLow(s) {
 
 const SORTS = [
   ["", "Urutan dari Aldo"],
-  ["rating", "Rating tertinggi"],
   ["murah", "Harga termurah"],
   ["mahal", "Harga termahal"],
   ["az", "Nama A–Z"],
@@ -282,8 +272,7 @@ const SORTS = [
 
 function applyFilters(list, nav) {
   const { cat, must, price, sort, city } = nav;
-  const out = list.filter((d) => (!city || d.city === city) && (!cat || d.category === cat) && (!must || d.recommended) && (!price || (d.category === "kuliner" && d.price === price)));
-  if (sort === "rating") out.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  const out = list.filter((d) => (!city || d.city === city) && (!cat || d.category === cat) && (!must || d.recommended) && (!price || d.price === price));
   if (sort === "murah") out.sort((a, b) => priceLow(a.price) - priceLow(b.price));
   if (sort === "mahal") out.sort((a, b) => (priceLow(b.price) === Infinity ? -1 : priceLow(b.price)) - (priceLow(a.price) === Infinity ? -1 : priceLow(a.price)));
   if (sort === "az") out.sort((a, b) => a.name.localeCompare(b.name));
@@ -297,7 +286,7 @@ function Filters({ list, nav, setNav, shown }) {
   const set = (next) => setNav({ ...nav, ...next });
   const n = (c, m) => applyFilters(list, { city, price, cat: c, must: m }).length;
   const cities = [...new Set(list.map((d) => d.city).filter(Boolean))];
-  const prices = [...new Set(list.filter((d) => d.category === "kuliner" && d.price).map((d) => d.price))].sort((a, b) => priceLow(a) - priceLow(b));
+  const prices = [...new Set(list.filter((d) => d.price).map((d) => d.price))].sort((a, b) => priceLow(a) - priceLow(b));
   const active = cat || must || price || sort || city;
   const btn = (key, label, count, on, next) => (
     <button key={key} type="button" className={on ? "active" : ""} aria-pressed={!!on} onClick={() => set(next)}>
@@ -307,7 +296,7 @@ function Filters({ list, nav, setNav, shown }) {
   return (
     <div className="fbar" role="group" aria-label={t("Filter")}>
       <div className="subtabs filters">
-        {btn("w", "📍 Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata", price: "" })}
+        {btn("w", "📍 Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata" })}
         {btn("k", "🍜 Kuliner", n("kuliner", must), cat === "kuliner", { cat: cat === "kuliner" ? "" : "kuliner" })}
         {btn("m", "★ Must Visit", n(cat, true), !!must, { must: !must })}
       </div>
@@ -321,7 +310,7 @@ function Filters({ list, nav, setNav, shown }) {
             </select>
           </label>
         )}
-        {prices.length > 0 && cat !== "wisata" && (
+        {prices.length > 0 && (
           <label className="fsel">
             <span>{t("Kisaran harga")}</span>
             <select value={price || ""} onChange={(e) => set({ price: e.target.value })}>
@@ -440,7 +429,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
   const t = useT();
   const en = t.lang === "en";
   const has = (k) => tabs.some((x) => x.key === k);
-  const picks = [...(recommended.length ? recommended : all)].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0) || (b.rating || 0) - (a.rating || 0)).slice(0, 5);
+  const picks = [...(recommended.length ? recommended : all)].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0)).slice(0, 5);
   const [lead, ...rest] = picks;
   const trip = itinSoon ? null : trips.find((x) => x.free) || trips[0];
   const prods = products.slice(0, 4);
@@ -530,7 +519,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
                 <small>{t(lead.category === "kuliner" ? "Kuliner" : "Wisata")} · {[lead.city, lead.country].filter(Boolean).join(", ")}</small>
                 <h3>{lead.name}</h3>
                 {lead.description && <p>{lead.description}</p>}
-                {lead.category === "kuliner" ? <Price v={lead.price} /> : <Rating n={lead.rating} by={by} />}
+                <Price v={lead.price} />
               </div>
             </Link>
             {rest.length > 0 && (
