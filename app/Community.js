@@ -14,7 +14,7 @@ function fmtRange(start, end, BLN) {
 const todayWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 
 /* ---------------- Tips dari audience per region ---------------- */
-const TINTS = ["#e3efec", "#f7e3da", "#efe6d3", "#e6e7f2", "#f2e4ec", "#e4eedd"];
+const TINTS = ["#e9ffbf", "#f5f5f5", "#f5f5f5", "#e9ffbf", "#f5f5f5", "#f5f5f5"];
 const tintOf = (s) => TINTS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length];
 
 export function TipsView({ tips, q, formLink }) {
@@ -119,20 +119,20 @@ const YEAR = 2027;
 
 // Poster hasil Peta Saya (1080x1350, pas buat feed/story)
 async function drawPoster({ svgEl, W, H, tr, name, visited, places, total }) {
-  try { await Promise.all([document.fonts.load("700 80px Fraunces"), document.fonts.load("800 30px 'Plus Jakarta Sans'"), document.fonts.load("600 30px 'Plus Jakarta Sans'")]); } catch {}
+  try { await Promise.all([document.fonts.load("700 80px 'Inter Tight'"), document.fonts.load("800 30px 'Inter Tight'"), document.fonts.load("600 30px 'Inter Tight'")]); } catch {}
   const svg = svgEl.cloneNode(true);
   svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   svg.setAttribute("width", W); svg.setAttribute("height", H);
   const st = document.createElementNS("http://www.w3.org/2000/svg", "style");
-  st.textContent = "path{fill:#e9e1d3;stroke:#fff;stroke-width:.6}path.v{fill:#0f766e}";
+  st.textContent = "path{fill:#e9e1d3;stroke:#fff;stroke-width:.6}path.v{fill:#c6f56f}";
   svg.prepend(st);
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
   const im = new Image();
   await new Promise((r) => { im.onload = r; im.onerror = r; im.src = url; });
   URL.revokeObjectURL(url);
 
-  const S = 1080, SH = 1350, INK = "#1d2a2f", TEAL = "#0f766e", RUST = "#c4472a", BG = "#faf6ef", MUTED = "#5f6e73";
-  const SERIF = "Fraunces, Georgia, serif", SANS = "'Plus Jakarta Sans', system-ui, sans-serif";
+  const S = 1080, SH = 1350, INK = "#161616", TEAL = "#161616", RUST = "#161616", BG = "#ffffff", MUTED = "#666666";
+  const SERIF = "'Inter Tight', system-ui, sans-serif", SANS = "'Inter Tight', system-ui, sans-serif";
   const cv = document.createElement("canvas"); cv.width = S; cv.height = SH;
   const g = cv.getContext("2d");
   const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
@@ -179,14 +179,14 @@ async function drawPoster({ svgEl, W, H, tr, name, visited, places, total }) {
     rr(tx, y, tw, th, 26); g.fillStyle = INK; g.fill();
     g.fillStyle = BG; [[tx, y + 64], [tx + tw, y + 64]].forEach(([cx, cy]) => { g.beginPath(); g.arc(cx, cy, 16, 0, Math.PI * 2); g.fill(); });
     g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(tx + 30, y + 64); g.lineTo(tx + tw - 30, y + 64); g.stroke(); g.setLineDash([]);
-    g.textAlign = "left"; g.fillStyle = "#f4b39f"; g.font = `800 20px ${SANS}`; g.letterSpacing = "3px";
+    g.textAlign = "left"; g.fillStyle = "#e9ffbf"; g.font = `800 20px ${SANS}`; g.letterSpacing = "3px";
     g.fillText(tr("DESTINASI IMPIAN {y}", { y: YEAR }), tx + 36, y + 42); g.letterSpacing = "0px";
     if (places.length > list.length) { g.textAlign = "right"; g.fillStyle = "rgba(255,255,255,.6)"; g.font = `600 20px ${SANS}`; g.fillText(`+${places.length - list.length}`, tx + tw - 36, y + 42); }
     const cw = (tw - 72) / 2;
     list.forEach((p, i) => {
       const cx = tx + 36 + (i % 2) * cw, cy = y + 112 + Math.floor(i / 2) * 52;
       g.textAlign = "left";
-      if (p.done) { g.fillStyle = "#5fd1c3"; g.font = `800 24px ${SANS}`; g.fillText("✓", cx, cy); }
+      if (p.done) { g.fillStyle = "#c6f56f"; g.font = `800 24px ${SANS}`; g.fillText("✓", cx, cy); }
       else { g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2; g.beginPath(); g.arc(cx + 9, cy - 8, 9, 0, Math.PI * 2); g.stroke(); }
       g.fillStyle = p.done ? "rgba(255,255,255,.55)" : "#fff"; g.font = `${p.done ? 500 : 700} 28px ${SANS}`;
       g.fillText(fit(p.n, cw - 60), cx + 34, cy);

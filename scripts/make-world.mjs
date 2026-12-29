@@ -15,5 +15,5 @@ const projection = geoNaturalEarth1().fitWidth(W - 12, { type: "FeatureCollectio
 const H = Math.ceil(geoPath(projection).bounds({ type: "FeatureCollection", features: all })[1][1] + 6);
 const path = geoPath(projection).digits(1);
 const d = all.map((f) => path(f)).join("");
-writeFileSync("public/world.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="#dcd3c4" stroke="#eaf3f3" stroke-width=".6"/></svg>`);
+writeFileSync("public/world.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="#d9d9d9" stroke="#f5f5f5" stroke-width=".6"/></svg>`);
 console.log("ok", d.length);
