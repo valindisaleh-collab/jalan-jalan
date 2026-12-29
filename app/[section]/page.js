@@ -24,7 +24,7 @@ export default async function Section({ params, searchParams }) {
   if (preview) data.profile = { ...data.profile, sections: {} };
   if (data.profile.sections?.[t.key] === "hidden") redirect("/");
   const initialNav = sp.negara
-    ? { country: sp.negara, city: sp.kota, cat: sp.filter, must: sp.must === "1" }
+    ? { country: sp.negara, city: sp.kota, cat: sp.filter, must: sp.must === "1", price: sp.harga, sort: sp.urut }
     : sp.trip ? { trip: sp.trip } : sp.must === "1" ? { must: true } : {};
   const world = t.key === "mymap" ? allCountries() : null;
   return <PublicView data={data} map={{ countryCount: 0 }} world={world} page={t.key} initialNav={initialNav} />;
