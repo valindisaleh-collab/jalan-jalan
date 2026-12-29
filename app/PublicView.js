@@ -261,82 +261,128 @@ function AreaCard({ title, sub, image, onClick }) {
   );
 }
 
-// Filter opsional: Destinasi Wisata / Kuliner (pilih salah satu) + Must Visit. Tanpa filter = semua tampil.
-function Filters({ list, nav, setNav }) {
+// Angka terendah dari teks harga, buat urutan & dropdown ("Rp 25.000 – 50.000" → 25000, "< Rp 25.000" → 0)
+function priceLow(s) {
+  const t = String(s || "").toLowerCase();
+  if (!t) return Infinity;
+  if (/^\s*(<|di bawah|dibawah|under)/.test(t)) return 0;
+  const m = t.replace(/(\d)[.,](?=\d{3})/g, "$1").match(/(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?/);
+  if (!m) return Infinity;
+  const n = parseFloat(m[1].replace(",", "."));
+  return m[2] === "jt" || m[2] === "juta" ? n * 1e6 : m[2] ? n * 1000 : n;
+}
+
+const SORTS = [
+  ["", "Urutan dari Aldo"],
+  ["rating", "Rating tertinggi"],
+  ["murah", "Harga termurah"],
+  ["mahal", "Harga termahal"],
+  ["az", "Nama A–Z"],
+];
+
+function applyFilters(list, nav) {
+  const { cat, must, price, sort, city } = nav;
+  const out = list.filter((d) => (!city || d.city === city) && (!cat || d.category === cat) && (!must || d.recommended) && (!price || (d.category === "kuliner" && d.price === price)));
+  if (sort === "rating") out.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  if (sort === "murah") out.sort((a, b) => priceLow(a.price) - priceLow(b.price));
+  if (sort === "mahal") out.sort((a, b) => (priceLow(b.price) === Infinity ? -1 : priceLow(b.price)) - (priceLow(a.price) === Infinity ? -1 : priceLow(a.price)));
+  if (sort === "az") out.sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}
+
+// Filter di halaman negara (dan hasil pencarian): tombol Wisata / Kuliner / Must Visit + dropdown kota, harga, urutan
+function Filters({ list, nav, setNav, shown }) {
   const t = useT();
-  const { cat, must } = nav;
-  const n = (c, m) => list.filter((d) => (!c || d.category === c) && (!m || d.recommended)).length;
-  const btn = (key, label, count, active, next) => (
-    <button key={key} type="button" className={active ? "active" : ""} aria-pressed={active} onClick={() => setNav({ ...nav, ...next })}>
+  const { cat, must, price, sort, city } = nav;
+  const set = (next) => setNav({ ...nav, ...next });
+  const n = (c, m) => applyFilters(list, { city, price, cat: c, must: m }).length;
+  const cities = [...new Set(list.map((d) => d.city).filter(Boolean))];
+  const prices = [...new Set(list.filter((d) => d.category === "kuliner" && d.price).map((d) => d.price))].sort((a, b) => priceLow(a) - priceLow(b));
+  const active = cat || must || price || sort || city;
+  const btn = (key, label, count, on, next) => (
+    <button key={key} type="button" className={on ? "active" : ""} aria-pressed={!!on} onClick={() => set(next)}>
       {t(label)} <span>{count}</span>
     </button>
   );
   return (
-    <div className="subtabs filters" role="group" aria-label={t("Filter")}>
-      <span className="filters-label">{t("Filter:")}</span>
-      {btn("w", "📍 Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata" })}
-      {btn("k", "🍜 Kuliner", n("kuliner", must), cat === "kuliner", { cat: cat === "kuliner" ? "" : "kuliner" })}
-      {btn("m", "★ Must Visit", n(cat, true), !!must, { must: !must })}
+    <div className="fbar" role="group" aria-label={t("Filter")}>
+      <div className="subtabs filters">
+        {btn("w", "📍 Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata", price: "" })}
+        {btn("k", "🍜 Kuliner", n("kuliner", must), cat === "kuliner", { cat: cat === "kuliner" ? "" : "kuliner" })}
+        {btn("m", "★ Must Visit", n(cat, true), !!must, { must: !must })}
+      </div>
+      <div className="fsel-row">
+        {cities.length > 1 && (
+          <label className="fsel">
+            <span>{t("Kota")}</span>
+            <select value={city || ""} onChange={(e) => set({ city: e.target.value })}>
+              <option value="">{t("Semua kota")}</option>
+              {cities.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+        )}
+        {prices.length > 0 && cat !== "wisata" && (
+          <label className="fsel">
+            <span>{t("Kisaran harga")}</span>
+            <select value={price || ""} onChange={(e) => set({ price: e.target.value })}>
+              <option value="">{t("Semua harga")}</option>
+              {prices.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="fsel">
+          <span>{t("Urutkan")}</span>
+          <select value={sort || ""} onChange={(e) => set({ sort: e.target.value })}>
+            {SORTS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
+          </select>
+        </label>
+        <span className="fcount">{t("{m} tempat", { m: shown })}</span>
+        {active && <button type="button" className="linkbtn" onClick={() => setNav({ country: nav.country })}>{t("Hapus filter")}</button>}
+      </div>
     </div>
   );
 }
 
 function DestBrowser({ items, nav, setNav, q, by, name }) {
   const t = useT();
-  const { country, city, cat, must } = nav;
-  const pass = (d) => (!cat || d.category === cat) && (!must || d.recommended);
-  const clear = () => setNav({ ...nav, cat: "", must: false });
+  const { country, city, sort } = nav;
+  const clear = () => setNav({ country });
   const none = <p className="empty">{t("Belum ada tempat yang cocok sama filter ini.")} <button type="button" className="linkbtn" onClick={clear}>{t("Lihat semua")}</button></p>;
   if (q) {
     const sq = q.trim().toLowerCase();
     const found = items.filter((d) => `${d.name} ${d.city} ${d.country} ${t(d.country)} ${d.description}`.toLowerCase().includes(sq));
-    const res = found.filter(pass);
+    const res = applyFilters(found, nav);
     if (!found.length) return <p className="empty">{t("Tidak ada hasil untuk “{q}”.", { q })}</p>;
     return (
       <>
-        <Filters list={found} nav={nav} setNav={setNav} />
+        <Filters list={found} nav={nav} setNav={setNav} shown={res.length} />
         {res.length ? <div className="place-grid">{res.map((d) => <PlaceCard key={d.id} d={d} by={by} showWhere />)}</div> : none}
       </>
     );
   }
   if (!items.length) return <p className="empty">{t("Belum ada destinasi.")}</p>;
 
+  // Halaman awal: pilih negara dulu, filter baru muncul setelah negara dipilih
   if (!country) {
-    const shown = items.filter(pass);
     return (
-      <>
-        <Filters list={items} nav={nav} setNav={setNav} />
-        {shown.length ? (
-          <div className="area-grid">
-            {groupBy(shown, "country").map(([c, list]) => {
-              const nCity = new Set(list.map((x) => x.city)).size;
-              return <AreaCard key={c} title={t(c)} sub={t("{n} kota · {m} tempat", { n: nCity, m: list.length })} image={firstImage(list)} onClick={() => setNav({ ...nav, country: c, city: "" })} />;
-            })}
-          </div>
-        ) : none}
-      </>
+      <div className="area-grid">
+        {groupBy(items, "country").map(([c, list]) => {
+          const nCity = new Set(list.map((x) => x.city)).size;
+          return <AreaCard key={c} title={t(c)} sub={t("{n} kota · {m} tempat", { n: nCity, m: list.length })} image={firstImage(list)} onClick={() => setNav({ country: c })} />;
+        })}
+      </div>
     );
   }
 
   const inCountry = items.filter((x) => x.country === country);
-  const cities = groupBy(inCountry, "city").map(([c]) => c);
-  const scope = city ? inCountry.filter((x) => x.city === city) : inCountry;
-  const list = scope.filter(pass);
+  const list = applyFilters(inCountry, nav);
   const videos = [...new Set(inCountry.flatMap((x) => linksOf(x.link)))];
-  const grouped = !city && cities.length > 1;
+  const multiCity = new Set(list.map((x) => x.city)).size > 1;
+  const grouped = !city && !sort && multiCity;
   return (
     <>
       <CountryVideo links={videos} country={country} name={name} />
-      {cities.length > 1 && (
-        <div className="chips small" role="group" aria-label={t("Pilih kota")}>
-          <span className="chips-label">{t("Kota:")}</span>
-          <button type="button" className={!city ? "active" : ""} onClick={() => setNav({ ...nav, city: "" })}>{t("Semua kota")}</button>
-          {cities.map((c) => (
-            <button key={c} type="button" className={city === c ? "active" : ""} onClick={() => setNav({ ...nav, city: c })}>{c}</button>
-          ))}
-        </div>
-      )}
-      <Filters list={scope} nav={nav} setNav={setNav} />
+      <Filters list={inCountry} nav={nav} setNav={setNav} shown={list.length} />
       {!list.length ? none : grouped ? (
         groupBy(list, "city").map(([c, l]) => (
           <section key={c} className="city-group">
@@ -345,7 +391,7 @@ function DestBrowser({ items, nav, setNav, q, by, name }) {
           </section>
         ))
       ) : (
-        <div className="place-grid">{list.map((d) => <PlaceCard key={d.id} d={d} by={by} />)}</div>
+        <div className="place-grid">{list.map((d) => <PlaceCard key={d.id} d={d} by={by} showWhere={!!sort && !city && multiCity} />)}</div>
       )}
     </>
   );
@@ -695,6 +741,8 @@ export default function PublicView({ data, map, world, page = "home", initialNav
     if (n.city) sp.set("kota", n.city);
     if (n.cat) sp.set("filter", n.cat);
     if (n.must) sp.set("must", "1");
+    if (n.price) sp.set("harga", n.price);
+    if (n.sort) sp.set("urut", n.sort);
     const qs = sp.toString();
     window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
     if (n.country !== nav.country) window.scrollTo(0, 0);
@@ -740,7 +788,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
   if (current) {
     const destPage = tab === "places";
     const deeper = (destPage && nav.country) || (tab === "itinerary" && trips.some((x) => x.slug === tripOpen));
-    crumbs.push({ label: t(current.label), href: `/${current.slug}`, onClick: deeper ? () => (destPage ? setNav({ cat: nav.cat, must: nav.must }) : openTrip("")) : undefined });
+    crumbs.push({ label: t(current.label), href: `/${current.slug}`, onClick: deeper ? () => (destPage ? setNav({}) : openTrip("")) : undefined });
     if (destPage && nav.country) {
       crumbs.push({ label: t(nav.country), onClick: nav.city ? () => setNav({ ...nav, city: "" }) : undefined });
       if (nav.city) crumbs.push({ label: nav.city });
