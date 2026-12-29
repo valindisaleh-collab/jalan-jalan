@@ -40,7 +40,6 @@ export default function SiteNav({ tabs, tab, profile }) {
   const groups = GROUPS.map((g) => ({ ...g, items: g.keys.map((k) => tabs.find((x) => x.key === k)).filter(Boolean) })).filter((g) => g.items.length);
   const item = (x) => (
     <Link key={x.key} href={`/${x.slug}`} className={"nav-item" + (tab === x.key ? " active" : "")} aria-current={tab === x.key ? "page" : undefined}>
-      <span className="nav-ic" aria-hidden>{x.icon}</span>
       <span><b>{t(x.label)}</b>{x.desc && <small>{t(x.desc)}</small>}</span>
     </Link>
   );
@@ -85,10 +84,10 @@ export default function SiteNav({ tabs, tab, profile }) {
       {sheet && (
         <div className="nav-sheet">
           <Link href="/" className={"nav-item home" + (tab === "home" ? " active" : "")}>
-            <span className="nav-ic" aria-hidden>🏠</span><span><b>{t("Beranda")}</b></span>
+            <span><b>{t("Beranda")}</b></span>
           </Link>
           <a href="/#collab" className="nav-item collab-item" onClick={goCollab} data-track="klik_collab">
-            <span className="nav-ic" aria-hidden>🤝</span><span><b>{t("Collab")}</b><small>{t("Kerja sama, endorse, atau kontak lainnya")}</small></span>
+            <span><b>{t("Collab")}</b><small>{t("Kerja sama, endorse, atau kontak lainnya")}</small></span>
           </a>
           {groups.map((g) => (
             <div key={g.key} className="sheet-group">

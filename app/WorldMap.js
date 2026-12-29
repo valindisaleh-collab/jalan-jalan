@@ -191,7 +191,7 @@ export default function WorldMap({ map, onPickCity, onPickCountry, head }) {
         <div className="map-ctrl">
           <button aria-label={tr("Perbesar")} title={tr("Perbesar")} onClick={() => zoomAt(W / 2, H / 2, 1.8, true)}>+</button>
           <button aria-label={tr("Perkecil")} title={tr("Perkecil")} onClick={() => zoomAt(W / 2, H / 2, 1 / 1.8, true)} disabled={!zoomed}>−</button>
-          <button aria-label={tr("Lihat seluruh dunia")} title={tr("Lihat seluruh dunia")} onClick={reset} disabled={!zoomed}>🌏</button>
+          <button aria-label={tr("Lihat seluruh dunia")} title={tr("Lihat seluruh dunia")} onClick={reset} disabled={!zoomed}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
         </div>
         <p className="map-hint"><span className="hint-desk">{tr("Klik negara atau pin kota · geser untuk pindah · tombol + / − untuk zoom")}</span><span className="hint-touch">{tr("Ketuk titik kota untuk lihat tempatnya. Geser untuk pindah, cubit atau pakai tombol untuk zoom.")}</span></p>
       </div>

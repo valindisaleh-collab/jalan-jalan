@@ -69,7 +69,7 @@ function EventCard({ e, past }) {
       </div>
       <div className="event-body">
         <h4>{e.name}</h4>
-        <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
+        <p className="event-meta">{e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
         {where && <p className="event-meta"><a className="event-loc" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {where}</a></p>}
         {e.description && <p className="desc">{e.description}</p>}
         <div className="event-actions">
@@ -108,7 +108,7 @@ function EventList({ events, q }) {
     <>
       {upcoming.length ? (
         <div className="event-list">{upcoming.map((e) => <EventCard key={e.id} e={e} />)}</div>
-      ) : <p className="empty">{t("Belum ada travel fair yang akan datang. Pantau terus ya!")}</p>}
+      ) : <p className="empty">{t("Belum ada travel fair yang akan datang. Nanti aku update di sini.")}</p>}
       {past.length > 0 && (
         <>
           <button className="past-toggle" onClick={() => setShowPast(!showPast)}>
@@ -239,7 +239,7 @@ function PlaceCard({ d, by, showWhere }) {
       <div className="place-body">
         <div className="place-top">
           <span className="tags">
-            <span className={`kat ${d.category}`}>{t(food ? "🍜 Kuliner" : "📍 Wisata")}</span>
+            <span className={`kat ${d.category}`}>{t(food ? "Kuliner" : "Wisata")}</span>
             {d.recommended && <span className="kat trend">{t("★ Must Visit")}</span>}
           </span>
           {showWhere && <span className="where">{d.city}, {t(d.country)}</span>}
@@ -344,8 +344,8 @@ function Filters({ list, nav, setNav, shown }) {
   return (
     <div className="fbar" role="group" aria-label={t("Filter")}>
       <div className="subtabs filters">
-        {btn("w", "📍 Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata" })}
-        {btn("k", "🍜 Kuliner", n("kuliner", must), cat === "kuliner", { cat: cat === "kuliner" ? "" : "kuliner" })}
+        {btn("w", "Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata" })}
+        {btn("k", "Kuliner", n("kuliner", must), cat === "kuliner", { cat: cat === "kuliner" ? "" : "kuliner" })}
         {btn("m", "★ Must Visit", n(cat, true), !!must, { must: !must })}
         {cities.length > 1 && (
           <select className="fpill" aria-label={t("Kota")} value={city || ""} onChange={(e) => set({ city: e.target.value })}>
@@ -423,19 +423,18 @@ function DestBrowser({ items, nav, setNav, q, by, name }) {
 
 function ProductCard({ p }) {
   const t = useT();
-  const color = SHOP_COLORS[p.shop] || SHOP_COLORS.Lainnya;
   return (
     <a className="prod" href={p.url} target="_blank" rel="nofollow sponsored noopener" data-track="klik_affiliate" data-label={p.title}>
       <div className="prod-img">
-        {p.image ? <img src={p.image} alt="" loading="lazy" onError={hide} /> : <div className="noimg">🧳</div>}
-        <span className="shop-badge" style={{ background: color }}>{p.shop}</span>
+        {p.image ? <img src={p.image} alt="" loading="lazy" onError={hide} /> : <div className="noimg" aria-hidden />}
+        <span className="shop-badge">{p.shop}</span>
       </div>
       <div className="prod-body">
         <h4>{p.title}</h4>
         {p.note && <p className="note">“{p.note}”</p>}
         <div className="prod-foot">
           {p.price && <strong>{p.price}</strong>}
-          <span className="buy" style={{ background: color }}>{t("Beli di {s}", { s: p.shop === "Lainnya" ? t("Toko") : p.shop })}</span>
+          <span className="buy">{t("Beli di {s}", { s: p.shop === "Lainnya" ? t("Toko") : p.shop })}</span>
         </div>
       </div>
     </a>
@@ -836,7 +835,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
           <section className="wrap content page">
             <Breadcrumb items={crumbs} />
             <div className="content-head">
-              <h2>{current.icon} {t(current.title, { by })} {tab !== "mymap" && tab !== "join" && !soon(tab) && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
+              <h2>{t(current.title, { by })} {tab !== "mymap" && tab !== "join" && !soon(tab) && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
             </div>
             {current.intro && !soon(tab) && <p className="page-intro">{t(current.intro, { by })}</p>}
             {!current.noSearch && !soon(tab) && <label className="search">
@@ -857,7 +856,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
                 {filteredProducts.length ? (
                   <div className="prod-grid">{filteredProducts.map((p) => <ProductCard key={p.id} p={p} />)}</div>
                 ) : <p className="empty">{q ? t("Produk “{q}” tidak ditemukan.", { q }) : t("Belum ada produk.")}</p>}
-                <p className="disclaimer">{t("Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏")}</p>
+                <p className="disclaimer">{t("Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu.")}</p>
               </>
             )}
 
