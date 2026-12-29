@@ -553,7 +553,6 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
                 <small>{t(lead.category === "kuliner" ? "Kuliner" : "Wisata")} · {[lead.city, lead.country].filter(Boolean).join(", ")}</small>
                 <h3>{lead.name}</h3>
                 {lead.description && <p>{lead.description}</p>}
-                <Price v={lead.price} />
               </div>
             </Link>
             {rest.length > 0 && (
