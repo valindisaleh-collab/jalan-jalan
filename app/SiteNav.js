@@ -50,7 +50,7 @@ export default function SiteNav({ tabs, tab, profile }) {
       <div className="sitebar-in">
         <Link href="/" className="brand" aria-current={tab === "home" ? "page" : undefined}>
           {profile.avatar && <img src={profile.avatar} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />}
-          <b>{profile.name}</b>
+          <b>{profile.siteName || profile.name}</b>
         </Link>
 
         <nav className="navgroups" aria-label="Menu">

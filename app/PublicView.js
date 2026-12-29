@@ -373,7 +373,8 @@ function ProductCard({ p }) {
 }
 
 // ---------- Beranda: overview singkat per fitur, tiap section menuju halamannya ----------
-const DEFAULT_WHY = "Aku suka cari makanan enak sampai ke seluruh dunia. Website ini aku buat supaya kamu bisa merencanakan perjalanan sendiri dengan lebih gampang: lihat tempat yang sudah aku datangi, pakai itinerary dan budget yang sudah aku coba, dan bawa barang yang memang berguna.";
+const DEFAULT_HERO = "Mencari Makan Enak dan Tempat Bagus";
+const DEFAULT_HERO_TEXT = "Di sini, kamu bisa liat list rekomendasi, bikin itinerary berdasarkan budget, sampai tips and trick traveling!";
 const DEFAULT_PARTNER = "Terbuka untuk kerja sama dengan brand, hotel, tourism board, dan travel agent. Kirim pesan, aku balas secepatnya.";
 
 function SecHead({ title, text, href, more, vars }) {
@@ -407,11 +408,19 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
   const mail = profile.partnerEmail || profile.email;
   const ig = (profile.instagram || "").match(/instagram\.com\/([^/?#]+)/i)?.[1];
   const contact = mail ? `mailto:${mail}?subject=${encodeURIComponent("Partnership")}` : ig ? `https://ig.me/m/${ig}` : profile.instagram || profile.tiktok;
-  const why = (en && profile.whyEn) || profile.why || t(DEFAULT_WHY);
+  const heroTitle = (en && profile.heroTitleEn) || profile.heroTitle || t(DEFAULT_HERO);
+  const heroText = (en && profile.heroTextEn) || profile.heroText || t(DEFAULT_HERO_TEXT);
+  const heroRef = useRef(null);
   const about = (en && (profile.aboutEn || profile.bioEn)) || profile.about || profile.bio;
   const partner = (en && profile.partnerEn) || profile.partner || t(DEFAULT_PARTNER);
   const bio = (en && profile.bioEn) || profile.bio;
   const first = profile.name.split(" ")[0];
+
+  // Video sampul jalan terus (muted, loop). Kalau pengunjung minta gerakan dikurangi, video berhenti di gambar pertama.
+  useEffect(() => {
+    const v = heroRef.current;
+    if (v && window.matchMedia("(prefers-reduced-motion: reduce)").matches) v.pause();
+  }, []);
 
   // Muncul pelan saat discroll (sekali saja). Tanpa JS atau dengan reduced-motion, semua langsung tampil.
   useEffect(() => {
@@ -425,37 +434,42 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
 
   return (
     <>
-      <header className="hero" style={{ backgroundImage: profile.cover ? `url(${profile.cover})` : undefined }}>
-        <div className="hero-shade" />
+      <header className="hero-v">
+        <video ref={heroRef} className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="/hero-beranda.jpg" aria-hidden>
+          {!profile.heroVideo && <source src="/hero-beranda-hp.mp4" type="video/mp4" media="(max-width: 640px)" />}
+          <source src={profile.heroVideo || "/hero-beranda.mp4"} type="video/mp4" />
+        </video>
+        <div className="hero-v-shade" />
+        <div className="hero-v-in">
+          <h1>{heroTitle}</h1>
+          <p>{heroText}</p>
+          <Link className="btn-lime big" href="/destinasi">{t("Buka List Tempat")}</Link>
+        </div>
       </header>
 
-      <section className="profile wrap">
-        <img className="avatar" src={profile.avatar} alt="" width="128" height="128" onError={hide} />
-        <h1>{profile.name}</h1>
-        {profile.handle && <p className="handle">{profile.handle}</p>}
-        {bio && <p className="bio">{bio}</p>}
-        {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
-        <div className="socials">
-          {socials.map((k) => (
-            <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
-          ))}
-          {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
+      <section className="me wrap">
+        <div className="me-text">
+          <h2 className="me-name">{profile.name}</h2>
+          {profile.handle && <p className="handle">{profile.handle}</p>}
+          {bio && <p className="bio">{bio}</p>}
+          {profile.location && <p className="home">{Icon.pin} {profile.location}</p>}
+          <div className="socials left">
+            {socials.map((k) => (
+              <a key={k} href={profile[k]} target="_blank" rel="noopener noreferrer" aria-label={k}>{Icon[k]}</a>
+            ))}
+            {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
+          </div>
+          <div className="intro-side">
+            <h2>{t("Jejak {name} sejauh ini", { name: first })}</h2>
+            <p>{t("Angkanya nambah sendiri tiap ada tempat baru.")}</p>
+            <dl className="intro-stats">
+              <div><dd>{map.countryCount}</dd><dt>{t("negara")}</dt></div>
+              <div><dd>{count.visited}</dd><dt>{t("kota")}</dt></div>
+              <div><dd>{count.food}</dd><dt>{t("tempat makan")}</dt></div>
+            </dl>
+          </div>
         </div>
-      </section>
-
-      <section className="intro wrap">
-        <div className="intro-main">
-          <p className="intro-why">{why}</p>
-        </div>
-        <div className="intro-side">
-          <h2>{t("Jejak {name} sejauh ini", { name: first })}</h2>
-          <p>{t("Angkanya nambah sendiri tiap ada tempat baru.")}</p>
-        <dl className="intro-stats">
-          <div><dd>{map.countryCount}</dd><dt>{t("negara")}</dt></div>
-          <div><dd>{count.visited}</dd><dt>{t("kota")}</dt></div>
-          <div><dd>{count.food}</dd><dt>{t("tempat makan")}</dt></div>
-        </dl>
-        </div>
+        {profile.avatar && <img className="me-photo" src={profile.avatar} alt={profile.name} width="440" height="440" onError={hide} />}
       </section>
 
       <WorldMap map={map} onPickCity={pickPin} head={<SecHead title="Peta makan & jalan-jalan" text="Setiap titik itu kota yang udah aku datangi. Klik negaranya buat lihat tempat makan dan tempat serunya." href="/destinasi" more="Lihat semua" />} />
