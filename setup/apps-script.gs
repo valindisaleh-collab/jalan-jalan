@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Simpan data form "Ikutan" dari website ke tab "Pendaftar".
  * Cara pasang (sekali saja):
