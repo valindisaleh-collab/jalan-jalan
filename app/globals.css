@@ -1044,3 +1044,15 @@ html { background: #fff; }
 .band:not(.sand) { padding-top: 0; }
 .home-sec.band:not(.sand) { margin-top: 56px; }
 @media (max-width: 640px) { .home-sec.band:not(.sand) { margin-top: 40px; } }
+/* Travel Fair: poster utuh + pop-up, lokasi ke Google Maps */
+.event-poster { flex-shrink: 0; width: 200px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--soft); cursor: zoom-in; display: block; }
+.event-poster img { display: block; width: 100%; height: auto; }
+.event-poster:hover { border-color: var(--ink); }
+.event-loc { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 4px; }
+.event-loc:hover { color: var(--ink); }
+.pmodal img { display: block; max-width: min(720px, 92vw); max-height: 86vh; width: auto; height: auto; border-radius: 12px; background: #fff; }
+@media (max-width: 640px) {
+  .event { flex-wrap: wrap; }
+  .event-body { flex: 1 1 0; min-width: 0; }
+  .event-poster { width: 100%; order: 3; }
+}
