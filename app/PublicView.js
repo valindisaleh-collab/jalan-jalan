@@ -277,7 +277,7 @@ function ProductCard({ p }) {
   const t = useT();
   const color = SHOP_COLORS[p.shop] || SHOP_COLORS.Lainnya;
   return (
-    <a className="prod" href={p.url} target="_blank" rel="nofollow sponsored noopener">
+    <a className="prod" href={p.url} target="_blank" rel="nofollow sponsored noopener" data-track="klik_affiliate" data-label={p.title}>
       <div className="prod-img">
         {p.image ? <img src={p.image} alt="" loading="lazy" onError={hide} /> : <div className="noimg">🧳</div>}
         <span className="shop-badge" style={{ background: color }}>{p.shop}</span>
@@ -437,7 +437,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
           <SecHead title="Barang bawaanku" text="Barang yang selalu aku bawa pas jalan. Beberapa link-nya affiliate." href="/barang" more="Lihat semua" />
           <div className="shelf">
             {prods.map((p) => (
-              <a key={p.id} className="shelf-item" href={p.url} target="_blank" rel="nofollow sponsored noopener">
+              <a key={p.id} className="shelf-item" href={p.url} target="_blank" rel="nofollow sponsored noopener" data-track="klik_affiliate" data-label={p.title}>
                 <div className="shelf-img">
                   {p.image && <img src={p.image} alt="" loading="lazy" width="240" height="240" onError={hide} />}
                   {p.shop && <span className="shelf-shop" style={{ background: SHOP_COLORS[p.shop] || SHOP_COLORS.Lainnya }}>{p.shop}</span>}
@@ -513,7 +513,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
             <p>{partner}</p>
           </div>
           <div className="ticket-stub">
-            {contact && <a className="btn-solid" href={contact} target="_blank" rel="noopener noreferrer">{t(mail ? "Kirim email" : "Kirim DM Instagram")}</a>}
+            {contact && <a className="btn-solid" href={contact} target="_blank" rel="noopener noreferrer" data-track="klik_kerja_sama">{t(mail ? "Kirim email" : "Kirim DM Instagram")}</a>}
             {mail && <small>{mail}</small>}
           </div>
         </div>

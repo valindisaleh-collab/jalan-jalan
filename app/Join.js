@@ -50,7 +50,7 @@ export default function JoinView({ profile }) {
           <p className="join-kicker">{t("Terima kasih, {name}!", { name: f.nama.split(" ")[0] })}</p>
           <h3>{t("Bonusmu sudah siap")}</h3>
           <p>{bonusDesc}</p>
-          <a className="btn-solid" href={bonusLink} target={bonusLink.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{t("Ambil bonusnya")}</a>
+          <a className="btn-solid" data-track="ambil_bonus" href={bonusLink} target={bonusLink.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{t("Ambil bonusnya")}</a>
           <p className="join-note">{t("Tips kamu akan dicek dulu, lalu muncul di halaman Tips dari Teman bersama username IG kamu.")}</p>
           <Link href="/tips" className="sec-more">{t("Lihat Tips dari Teman")}</Link>
         </div>
@@ -95,7 +95,7 @@ export default function JoinView({ profile }) {
         <label className="join-check"><input type="checkbox" checked={f.setuju} onChange={set("setuju")} /> {t("Aku mau dikabari soal open trip, travel fair, dan bonus baru lewat email.")}</label>
         <input className="hp" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} aria-hidden />
         {err && <p className="join-err" role="alert">{err}</p>}
-        <button className="btn-solid" type="submit" disabled={state === "sending"}>{state === "sending" ? t("Mengirim…") : t("Kirim dan ambil bonus")}</button>
+        <button className="btn-solid" type="submit" data-track="kirim_form_ikutan" disabled={state === "sending"}>{state === "sending" ? t("Mengirim…") : t("Kirim dan ambil bonus")}</button>
       </form>
       {bonus}
     </div>
