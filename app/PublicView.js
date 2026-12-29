@@ -263,6 +263,28 @@ function priceLow(s) {
   return m[2] === "jt" || m[2] === "juta" ? n * 1e6 : m[2] ? n * 1000 : n;
 }
 
+// Pilihan Kisaran harga tetap (sama dengan dropdown di Sheet); harga tiap tempat dipetakan ke salah satunya
+const PRICE_BUCKETS = [
+  ["gratis", "Gratis", 0],
+  ["lt25", "< Rp 25.000", 25000],
+  ["25-50", "Rp 25.000 – 50.000", 50000],
+  ["50-100", "Rp 50.000 – 100.000", 100000],
+  ["100-200", "Rp 100.000 – 200.000", 200000],
+  ["200-500", "Rp 200.000 – 500.000", 500000],
+  ["gt500", "> Rp 500.000", Infinity],
+];
+function priceBucket(s) {
+  const raw = String(s || "").trim().toLowerCase();
+  if (!raw) return "";
+  if (/gratis|free/.test(raw)) return "gratis";
+  const under = /^(<|di ?bawah|under)/.test(raw);
+  const n = priceLow(raw.replace(/^(<|>|di ?bawah|di ?atas|under|over)\s*/, ""));
+  if (n === Infinity) return "";
+  if (n === 0) return "gratis";
+  const v = under ? n - 1 : n;
+  return (PRICE_BUCKETS.find(([k, , max], i) => i > 0 && v < max) || [])[0] || "";
+}
+
 const SORTS = [
   ["", "Urutan dari Aldo"],
   ["murah", "Harga termurah"],
@@ -272,7 +294,7 @@ const SORTS = [
 
 function applyFilters(list, nav) {
   const { cat, must, price, sort, city } = nav;
-  const out = list.filter((d) => (!city || d.city === city) && (!cat || d.category === cat) && (!must || d.recommended) && (!price || d.price === price));
+  const out = list.filter((d) => (!city || d.city === city) && (!cat || d.category === cat) && (!must || d.recommended) && (!price || priceBucket(d.price) === price));
   if (sort === "murah") out.sort((a, b) => priceLow(a.price) - priceLow(b.price));
   if (sort === "mahal") out.sort((a, b) => (priceLow(b.price) === Infinity ? -1 : priceLow(b.price)) - (priceLow(a.price) === Infinity ? -1 : priceLow(a.price)));
   if (sort === "az") out.sort((a, b) => a.name.localeCompare(b.name));
@@ -286,7 +308,6 @@ function Filters({ list, nav, setNav, shown }) {
   const set = (next) => setNav({ ...nav, ...next });
   const n = (c, m) => applyFilters(list, { city, price, cat: c, must: m }).length;
   const cities = [...new Set(list.map((d) => d.city).filter(Boolean))];
-  const prices = [...new Set(list.filter((d) => d.price).map((d) => d.price))].sort((a, b) => priceLow(a) - priceLow(b));
   const active = cat || must || price || sort || city;
   const btn = (key, label, count, on, next) => (
     <button key={key} type="button" className={on ? "active" : ""} aria-pressed={!!on} onClick={() => set(next)}>
@@ -305,12 +326,10 @@ function Filters({ list, nav, setNav, shown }) {
             {cities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
-        {prices.length > 0 && (
-          <select className={`fpill${price ? " on" : ""}`} aria-label={t("Kisaran harga")} value={price || ""} onChange={(e) => set({ price: e.target.value })}>
-            <option value="">{t("Semua harga")}</option>
-            {prices.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
-        )}
+        <select className={`fpill${price ? " on" : ""}`} aria-label={t("Kisaran harga")} value={price || ""} onChange={(e) => set({ price: e.target.value })}>
+          <option value="">{t("Semua harga")}</option>
+          {PRICE_BUCKETS.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}
+        </select>
         <select className={`fpill${sort ? " on" : ""}`} aria-label={t("Urutkan")} value={sort || ""} onChange={(e) => set({ sort: e.target.value })}>
           {SORTS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
         </select>
