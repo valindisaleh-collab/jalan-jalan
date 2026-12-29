@@ -51,6 +51,9 @@ function EventCard({ e, past }) {
   const t = useT();
   const BLN = t.months;
   const [, m, d] = (e.start || "").split("-").map(Number);
+  const ref = useRef(null);
+  const where = [e.venue, e.city].filter(Boolean).join(", ");
+  const maps = e.maps || (where ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}` : "");
   return (
     <article className={`event${past ? " past" : ""}`}>
       <div className="event-date">
@@ -59,11 +62,23 @@ function EventCard({ e, past }) {
       <div className="event-body">
         <h4>{e.name}</h4>
         <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
-        {(e.venue || e.city) && <p className="event-meta">{Icon.pin} {[e.venue, e.city].filter(Boolean).join(", ")}</p>}
+        {where && <p className="event-meta"><a className="event-loc" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {where}</a></p>}
         {e.description && <p className="desc">{e.description}</p>}
         {e.link && <a className="btn-link" href={e.link} target="_blank" rel="noopener noreferrer">{t("Info lengkap →")}</a>}
       </div>
-      {e.image && <div className="event-img" style={{ backgroundImage: `url(${e.image})` }} />}
+      {e.image && (
+        <button type="button" className="event-poster" onClick={() => ref.current?.showModal()} aria-label={t("Lihat poster")}>
+          <img src={e.image} alt={t("Poster {name}", { name: e.name })} loading="lazy" />
+        </button>
+      )}
+      {e.image && (
+        <dialog ref={ref} className="vmodal pmodal" onClick={(ev) => ev.target === ref.current && ref.current.close()}>
+          <div className="vmodal-in">
+            <button type="button" className="vmodal-x" onClick={() => ref.current.close()} aria-label={t("Tutup")}>×</button>
+            <img src={e.image} alt={t("Poster {name}", { name: e.name })} />
+          </div>
+        </dialog>
+      )}
     </article>
   );
 }
