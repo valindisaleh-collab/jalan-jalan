@@ -118,7 +118,7 @@ export default function WorldMap({ map, onPickCity, onPickCountry, head }) {
         {!head && <h2>{tr("Peta Perjalanan")}</h2>}
         <div className="legend">
           <span><i className="lg visited" /> {tr("Kota yang udah aku datangi")}</span>
-          <span><i className="lg must" /> {tr("Ada tempat must visit")}</span>
+          <span><i className="lg must" /> {tr("Ada tempat wajib didatangi")}</span>
         </div>
       </div>
       {countries.length > 1 && (
@@ -172,14 +172,14 @@ export default function WorldMap({ map, onPickCity, onPickCountry, head }) {
         </svg>
         {hover && (
           <div className="map-tip" style={{ left: `${((hover.x * k + x) / W) * 100}%`, top: `${((hover.y * k + y) / H) * 100}%` }}>
-            {hover.city}, {tr(hover.country)}{hover.recommended ? ` · ★ ${tr("Must Visit")}` : ""}
+            {hover.city}, {tr(hover.country)}{hover.recommended ? ` · ★ ${tr("Wajib Didatangi")}` : ""}
           </div>
         )}
         {sel && (
           <div className="map-pop" style={{ left: `${Math.min(85, Math.max(15, ((sel.x * k + x) / W) * 100))}%`, top: `${((sel.y * k + y) / H) * 100}%` }}>
             <button className="map-pop-x" onClick={() => setSel(null)} aria-label={tr("Tutup")}>×</button>
             <b>{sel.city}</b>
-            <small>{tr(sel.country)}{sel.recommended ? ` · ★ ${tr("Must Visit")}` : ""}</small>
+            <small>{tr(sel.country)}{sel.recommended ? ` · ★ ${tr("Wajib Didatangi")}` : ""}</small>
             {sel.n > 0 && <small>{tr("{n} tempat · {f} kuliner", { n: sel.n, f: sel.food })}</small>}
             <button className="map-pop-go" onClick={() => onPickCity(sel)}>{tr("Lihat tempat →")}</button>
           </div>

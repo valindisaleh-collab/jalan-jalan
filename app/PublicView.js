@@ -240,7 +240,7 @@ function PlaceCard({ d, by, showWhere }) {
         <div className="place-top">
           <span className="tags">
             <span className={`kat ${d.category}`}>{t(food ? "🍜 Kuliner" : "📍 Wisata")}</span>
-            {d.recommended && <span className="kat trend">{t("★ Must Visit")}</span>}
+            {d.recommended && <span className="kat trend">{t("★ Wajib Didatangi")}</span>}
           </span>
           {showWhere && <span className="where">{d.city}, {t(d.country)}</span>}
         </div>
@@ -346,7 +346,7 @@ function Filters({ list, nav, setNav, shown }) {
       <div className="subtabs filters">
         {btn("w", "📍 Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata" })}
         {btn("k", "🍜 Kuliner", n("kuliner", must), cat === "kuliner", { cat: cat === "kuliner" ? "" : "kuliner" })}
-        {btn("m", "★ Must Visit", n(cat, true), !!must, { must: !must })}
+        {btn("m", "★ Wajib Didatangi", n(cat, true), !!must, { must: !must })}
         {cities.length > 1 && (
           <select className="fpill" aria-label={t("Kota")} value={city || ""} onChange={(e) => set({ city: e.target.value })}>
             <option value="">{t("Semua kota")}</option>
@@ -545,7 +545,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
 
       {lead && (
         <section className="home-sec wrap reveal band">
-          <SecHead title="Must visit" text="Tempat makan dan tempat seru yang menurut {by} wajib kamu datangi." vars={{ by }} href={recommended.length ? "/destinasi?must=1" : "/destinasi"} more="Lihat semua" />
+          <SecHead title="Wajib didatangi" text="Tempat makan dan tempat seru yang menurut {by} wajib kamu datangi." vars={{ by }} href={recommended.length ? "/destinasi?must=1" : "/destinasi"} more="Lihat semua" />
           <div className={`picks${rest.length ? "" : " solo"}`}>
             <Link className="pick-lead" href={`/destinasi?negara=${encodeURIComponent(lead.country)}&kota=${encodeURIComponent(lead.city)}`}>
               <div className="pick-img" style={{ backgroundImage: lead.image ? `url(${lead.image})` : undefined }} />
