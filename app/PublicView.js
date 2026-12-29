@@ -231,7 +231,7 @@ function PlaceCard({ d, by, showWhere }) {
 function Price({ v }) {
   const t = useT();
   if (!v) return null;
-  return <span className="price"><small>{t("Kisaran harga")}</small> <b>{v}</b></span>;
+  return <span className="price" title={t("Kisaran harga")}><b>{v}</b></span>;
 }
 
 const linksOf = (s) => String(s || "").split(/[\s,]+/).filter((u) => /^https?:\/\//i.test(u));
