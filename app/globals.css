@@ -1056,3 +1056,9 @@ html { background: #fff; }
   .event-body { flex: 1 1 0; min-width: 0; }
   .event-poster { width: 100%; order: 3; }
 }
+/* Travel Fair v2: kartu vertikal, poster di atas, grid */
+.event-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.event { flex-direction: column; gap: 14px; padding: 14px; flex-wrap: nowrap; }
+.event-row { display: flex; gap: 14px; align-items: flex-start; width: 100%; }
+.event-poster, .event .event-poster { width: 100%; order: 0; }
+@media (max-width: 640px) { .event-list { grid-template-columns: 1fr; } }

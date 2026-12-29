@@ -55,22 +55,24 @@ function EventCard({ e, past }) {
   const where = [e.venue, e.city].filter(Boolean).join(", ");
   const maps = e.maps || (where ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}` : "");
   return (
-    <article className={`event${past ? " past" : ""}`}>
-      <div className="event-date">
-        {e.start ? <><b>{d}</b><span>{BLN[m - 1]}</span></> : <span>📅</span>}
-      </div>
-      <div className="event-body">
-        <h4>{e.name}</h4>
-        <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
-        {where && <p className="event-meta"><a className="event-loc" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {where}</a></p>}
-        {e.description && <p className="desc">{e.description}</p>}
-        {e.link && <a className="btn-link" href={e.link} target="_blank" rel="noopener noreferrer">{t("Info lengkap →")}</a>}
-      </div>
+    <article className={`event${past ? " past" : ""}${e.image ? " has-poster" : ""}`}>
       {e.image && (
         <button type="button" className="event-poster" onClick={() => ref.current?.showModal()} aria-label={t("Lihat poster")}>
           <img src={e.image} alt={t("Poster {name}", { name: e.name })} loading="lazy" />
         </button>
       )}
+      <div className="event-row">
+        <div className="event-date">
+          {e.start ? <><b>{d}</b><span>{BLN[m - 1]}</span></> : <span>📅</span>}
+        </div>
+        <div className="event-body">
+          <h4>{e.name}</h4>
+          <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
+          {where && <p className="event-meta"><a className="event-loc" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {where}</a></p>}
+          {e.description && <p className="desc">{e.description}</p>}
+          {e.link && <a className="btn-link" href={e.link} target="_blank" rel="noopener noreferrer">{t("Info lengkap →")}</a>}
+        </div>
+      </div>
       {e.image && (
         <dialog ref={ref} className="vmodal pmodal" onClick={(ev) => ev.target === ref.current && ref.current.close()}>
           <div className="vmodal-in">
