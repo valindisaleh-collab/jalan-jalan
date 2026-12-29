@@ -2,6 +2,7 @@ import "./globals.css";
 import { getData } from "@/lib/sheet";
 import { getLang } from "@/lib/lang-server";
 import { LangProvider } from "./Lang";
+import { Analytics } from "@vercel/analytics/next";
 
 export async function generateMetadata() {
   const { profile } = await getData();
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body><LangProvider lang={lang}>{children}</LangProvider></body>
+      <body><LangProvider lang={lang}>{children}</LangProvider><Analytics /></body>
     </html>
   );
 }
