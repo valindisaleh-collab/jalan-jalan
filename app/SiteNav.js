@@ -74,7 +74,7 @@ export default function SiteNav({ tabs, tab, profile }) {
         </nav>
 
         <div className="sitebar-end">
-          <a href="/#collab" className="collab-btn" onClick={goCollab}>{t("Collab")}</a>
+          <a href="/#collab" className="collab-btn" onClick={goCollab} data-track="klik_collab">{t("Collab")}</a>
           <LangSwitch />
           <button type="button" className="menu-btn" aria-expanded={sheet} onClick={() => setSheet((s) => !s)}>
             {sheet ? t("Tutup") : t("Menu")}
@@ -87,7 +87,7 @@ export default function SiteNav({ tabs, tab, profile }) {
           <Link href="/" className={"nav-item home" + (tab === "home" ? " active" : "")}>
             <span className="nav-ic" aria-hidden>🏠</span><span><b>{t("Beranda")}</b></span>
           </Link>
-          <a href="/#collab" className="nav-item collab-item" onClick={goCollab}>
+          <a href="/#collab" className="nav-item collab-item" onClick={goCollab} data-track="klik_collab">
             <span className="nav-ic" aria-hidden>🤝</span><span><b>{t("Collab")}</b><small>{t("Kerja sama, endorse, atau kontak lainnya")}</small></span>
           </a>
           {groups.map((g) => (
