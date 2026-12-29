@@ -1028,3 +1028,15 @@ html { background: #fff; }
 .band:not(.sand) { padding-bottom: 0; }
 .band:not(.sand) + .home-sec:not(.band) { margin-top: 56px; }
 @media (max-width: 640px) { .band:not(.sand) + .home-sec:not(.band) { margin-top: 40px; } }
+/* Filter destinasi: satu baris ringkas (tombol + dropdown pill) */
+.fbar { display: block; padding: 0; border: 0; background: none; margin: 0 0 22px; }
+.fbar .subtabs { align-items: center; gap: 8px; }
+.fpill { width: auto; appearance: none; -webkit-appearance: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 32px 7px 13px; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23161616' stroke-width='2.6'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; }
+.fpill.on { background-color: var(--lime); border-color: var(--ink); }
+.fpill:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.fbar .fcount { margin-left: auto; padding: 0; }
+.fbar .subtabs .linkbtn { border: 0; background: none; padding: 0; font-size: 13px; font-weight: 700; text-decoration: underline; color: var(--ink); }
+@media (max-width: 640px) {
+  .fbar .subtabs { gap: 6px; }
+  .fbar .fcount { margin-left: 4px; }
+}

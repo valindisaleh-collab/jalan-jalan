@@ -299,32 +299,21 @@ function Filters({ list, nav, setNav, shown }) {
         {btn("w", "📍 Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata" })}
         {btn("k", "🍜 Kuliner", n("kuliner", must), cat === "kuliner", { cat: cat === "kuliner" ? "" : "kuliner" })}
         {btn("m", "★ Must Visit", n(cat, true), !!must, { must: !must })}
-      </div>
-      <div className="fsel-row">
         {cities.length > 1 && (
-          <label className="fsel">
-            <span>{t("Kota")}</span>
-            <select value={city || ""} onChange={(e) => set({ city: e.target.value })}>
-              <option value="">{t("Semua kota")}</option>
-              {cities.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </label>
+          <select className="fpill" aria-label={t("Kota")} value={city || ""} onChange={(e) => set({ city: e.target.value })}>
+            <option value="">{t("Semua kota")}</option>
+            {cities.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
         )}
         {prices.length > 0 && (
-          <label className="fsel">
-            <span>{t("Kisaran harga")}</span>
-            <select value={price || ""} onChange={(e) => set({ price: e.target.value })}>
-              <option value="">{t("Semua harga")}</option>
-              {prices.map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
-          </label>
-        )}
-        <label className="fsel">
-          <span>{t("Urutkan")}</span>
-          <select value={sort || ""} onChange={(e) => set({ sort: e.target.value })}>
-            {SORTS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
+          <select className={`fpill${price ? " on" : ""}`} aria-label={t("Kisaran harga")} value={price || ""} onChange={(e) => set({ price: e.target.value })}>
+            <option value="">{t("Semua harga")}</option>
+            {prices.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
-        </label>
+        )}
+        <select className={`fpill${sort ? " on" : ""}`} aria-label={t("Urutkan")} value={sort || ""} onChange={(e) => set({ sort: e.target.value })}>
+          {SORTS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
+        </select>
         <span className="fcount">{t("{m} tempat", { m: shown })}</span>
         {active && <button type="button" className="linkbtn" onClick={() => setNav({ country: nav.country })}>{t("Hapus filter")}</button>}
       </div>
