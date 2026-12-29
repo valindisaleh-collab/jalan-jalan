@@ -503,7 +503,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .pick-img { aspect-ratio: 16 / 10; border-radius: var(--radius); background: #e8e8e8 center/cover no-repeat; transition: transform .35s ease; }
 .pick-lead:hover .pick-img { transform: scale(1.015); }
 .pick-lead-body small { color: var(--muted); font-size: 13px; }
-.pick-lead-body h3 { font-family: "Inter Tight", system-ui, sans-serif; font-size: 30px; margin: 4px 0 8px; }
+.pick-lead-body h3 { font-family: "Inter Tight", system-ui, sans-serif; font-size: 22px; margin: 4px 0 8px; }
 .pick-lead-body p { margin: 0 0 12px; line-height: 1.6; color: #444444; }
 .pick-list { list-style: none; margin: 0; padding: 0; }
 .pick-list li + li { border-top: 1px solid var(--line); }
@@ -1126,3 +1126,6 @@ html { background: #fff; }
 .trip-img { background-color: var(--soft); }
 .area:hover { transform: none; }
 .noimg { background: var(--soft); }
+
+/* Must visit: judul tempat lebih kecil dari judul section */
+@media (max-width: 640px) { .pick-lead-body h3 { font-size: 20px; } }
