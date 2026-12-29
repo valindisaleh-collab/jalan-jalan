@@ -2,6 +2,8 @@
 // Diatur lewat Environment Variables di Vercel:
 //   SHEET_WEBHOOK_URL, SHEET_WEBHOOK_SECRET  → Google Sheet (lihat setup/apps-script.gs)
 //   SUPABASE_URL, SUPABASE_SERVICE_KEY       → Supabase (lihat setup/supabase.sql)
+import { getData } from "@/lib/sheet";
+
 export const dynamic = "force-dynamic";
 
 const clean = (v, n = 300) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
@@ -33,8 +35,11 @@ export async function POST(req) {
     return Response.json({ ok: false, error: "invalid" }, { status: 400 });
 
   const jobs = [];
-  if (process.env.SHEET_WEBHOOK_URL) {
-    jobs.push(fetch(process.env.SHEET_WEBHOOK_URL, {
+  // Link Apps Script bisa dari env Vercel, atau dari baris form_webhook di tab Profil
+  let hook = process.env.SHEET_WEBHOOK_URL;
+  if (!hook) { try { const w = (await getData()).profile.formWebhook || ""; if (/^https:\/\/script\.google\.com\//.test(w)) hook = w; } catch {} }
+  if (hook) {
+    jobs.push(fetch(hook, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ secret: process.env.SHEET_WEBHOOK_SECRET || "", ...row }),
