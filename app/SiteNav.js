@@ -59,7 +59,7 @@ export default function SiteNav({ tabs, tab, profile }) {
             const on = g.items.some((x) => x.key === tab);
             if (g.items.length === 1) {
               const x = g.items[0];
-              return <Link key={g.key} href={`/${x.slug}`} className={"ng-btn" + (on ? " on" : "")}>{t(g.label)}</Link>;
+              return <Link key={g.key} href={`/${x.slug}`} className={"ng-btn" + (on ? " on" : "")}>{t(g.key === "info" ? x.label : g.label)}</Link>;
             }
             return (
               <div key={g.key} className={"ng" + (open === g.key ? " open" : "")}
@@ -92,7 +92,7 @@ export default function SiteNav({ tabs, tab, profile }) {
           </a>
           {groups.map((g) => (
             <div key={g.key} className="sheet-group">
-              <p className="sheet-label">{t(g.label)}</p>
+              <p className="sheet-label">{t(g.key === "info" && g.items.length === 1 ? g.items[0].label : g.label)}</p>
               {g.items.map(item)}
             </div>
           ))}
