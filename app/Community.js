@@ -38,7 +38,7 @@ export function TipsView({ tips, q, formLink }) {
         <div className="chips" role="group" aria-label={tr("Pilih negara")}>
           <button className={region === "Semua" ? "active" : ""} onClick={() => setRegion("Semua")}>{tr("Semua")} <span className="chip-n">{tips.length}</span></button>
           {regions.map(([r, n]) => (
-            <button key={r} className={region === r ? "active" : ""} onClick={() => setRegion(r)}>{r} <span className="chip-n">{n}</span></button>
+            <button key={r} className={region === r ? "active" : ""} onClick={() => setRegion(r)}>{tr(r)} <span className="chip-n">{n}</span></button>
           ))}
         </div>
       )}
@@ -46,7 +46,7 @@ export function TipsView({ tips, q, formLink }) {
       <div className="tip-wall">
         {list.map((t) => (
           <article key={t.id} className="tip-card" style={{ "--tint": tintOf(t.category) }}>
-            <p className="tip-meta"><b>{t.region}</b><span>{t.category}</span></p>
+            <p className="tip-meta"><b>{tr(t.region)}</b><span>{tr(t.category)}</span></p>
             <p className="tip-text">{t.text}</p>
             {(t.from || t.link) && (
               <p className="tip-from">

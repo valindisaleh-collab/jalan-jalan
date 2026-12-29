@@ -174,7 +174,7 @@ function PlaceCard({ d, by, showWhere, fallback }) {
             <span className={`kat ${d.category}`}>{t(d.category === "kuliner" ? "🍜 Kuliner" : "📍 Wisata")}</span>
             {d.recommended && <span className="kat trend">{t("✓ Pilihan {by}", { by })}</span>}
           </span>
-          {showWhere && <span className="where">{d.city}, {d.country}</span>}
+          {showWhere && <span className="where">{d.city}, {t(d.country)}</span>}
         </div>
         <h4>{d.name}</h4>
         {d.description && <p className="desc">{d.description}</p>}
@@ -235,7 +235,7 @@ function DestBrowser({ items, nav, setNav, q, by, fallback }) {
       <div className="area-grid">
         {groupBy(items, "country").map(([c, list]) => {
           const nCity = new Set(list.map((x) => x.city)).size;
-          return <AreaCard key={c} title={c} sub={t("{n} kota · {m} tempat", { n: nCity, m: list.length })} image={firstImage(list)} onClick={() => setNav({ country: c })} />;
+          return <AreaCard key={c} title={t(c)} sub={t("{n} kota · {m} tempat", { n: nCity, m: list.length })} image={firstImage(list)} onClick={() => setNav({ country: c })} />;
         })}
       </div>
     );
@@ -649,7 +649,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
               <>
                 <div className="chips">
                   {categories.map((c) => (
-                    <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c === "Semua" ? t(c) : c}</button>
+                    <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{t(c)}</button>
                   ))}
                 </div>
                 {filteredProducts.length ? (
@@ -673,7 +673,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
                 {eduCats.length > 2 && (
                   <div className="chips">
                     {eduCats.map((c) => (
-                      <button key={c} className={eduCat === c ? "active" : ""} onClick={() => setEduCat(c)}>{c === "Semua" ? t(c) : c}</button>
+                      <button key={c} className={eduCat === c ? "active" : ""} onClick={() => setEduCat(c)}>{t(c)}</button>
                     ))}
                   </div>
                 )}

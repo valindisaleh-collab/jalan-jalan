@@ -172,14 +172,14 @@ export default function WorldMap({ map, onPickCity, onPickCountry, head }) {
         </svg>
         {hover && (
           <div className="map-tip" style={{ left: `${((hover.x * k + x) / W) * 100}%`, top: `${((hover.y * k + y) / H) * 100}%` }}>
-            {hover.city}, {hover.country}{hover.recommended ? ` · 🔥 ${tr("Rekomendasi")}` : ""}
+            {hover.city}, {tr(hover.country)}{hover.recommended ? ` · 🔥 ${tr("Rekomendasi")}` : ""}
           </div>
         )}
         {sel && (
           <div className="map-pop" style={{ left: `${Math.min(85, Math.max(15, ((sel.x * k + x) / W) * 100))}%`, top: `${((sel.y * k + y) / H) * 100}%` }}>
             <button className="map-pop-x" onClick={() => setSel(null)} aria-label={tr("Tutup")}>×</button>
             <b>{sel.city}</b>
-            <small>{sel.country}{sel.recommended ? ` · ✓ ${tr("Pilihan")}` : ""}</small>
+            <small>{tr(sel.country)}{sel.recommended ? ` · ✓ ${tr("Pilihan")}` : ""}</small>
             {sel.n > 0 && <small>{tr("{n} tempat · {f} kuliner", { n: sel.n, f: sel.food })}</small>}
             <button className="map-pop-go" onClick={() => onPickCity(sel)}>{tr("Lihat tempat →")}</button>
           </div>
