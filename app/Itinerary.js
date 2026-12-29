@@ -130,7 +130,7 @@ function TripDetail({ t, by, onBack }) {
       <h3 className="sec-title">{tr("💰 Alokasi budget · {tier}", { tier: tr(tierInfo.label) })}</h3>
       <Allocation tot={tot} budget={budget} />
 
-      <h3 className="sec-title">{tr("Itinerary hari per hari")}</h3>
+      <h3 className="sec-title">{tr("🗓️ Itinerary hari per hari")}</h3>
       <div className="days">
         {visibleDays.map((d) => {
           const dayTot = totals(d.items)[tier].total;
@@ -176,7 +176,7 @@ function TripDetail({ t, by, onBack }) {
       <div className="trip-actions no-print">
         {t.free && <button className="btn primary" onClick={() => window.print()}>{tr("⬇ Download PDF ({tier})", { tier: tr(tierInfo.label) })}</button>}
       </div>
-      <p className="disclaimer">{tr("Harga perkiraan per orang dan bisa berubah. Beberapa link adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu.")}</p>
+      <p className="disclaimer">{tr("Harga perkiraan per orang dan bisa berubah. Beberapa link adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏")}</p>
     </div>
   );
 }
