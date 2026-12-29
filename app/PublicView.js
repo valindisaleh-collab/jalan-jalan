@@ -491,7 +491,7 @@ function HomeView({ profile, map, pickPin, recommended, trips, products, tabs, c
         </section>
       )}
 
-      <section className="about wrap reveal band" id="tentang">
+      <section className="about wrap reveal band" id="collab">
         <div className="about-me">
           <img className="about-avatar" src={profile.avatar} alt={profile.name} width="120" height="120" onError={hide} />
           <div>
