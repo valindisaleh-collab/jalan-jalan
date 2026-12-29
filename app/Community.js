@@ -107,7 +107,7 @@ export function PoolView({ pool, q, formLink }) {
             );
           })}
         </div>
-      ) : <p className="empty">{q ? tr("Trip “{q}” tidak ditemukan.", { q }) : tr("Belum ada open trip. Pantau terus ya!")}</p>}
+      ) : <p className="empty">{q ? tr("Trip “{q}” tidak ditemukan.", { q }) : tr("Belum ada open trip. Nanti aku update di sini.")}</p>}
       <p className="disclaimer">{tr("Selalu kenalan dulu lewat grup sebelum berangkat, bayar lewat cara yang aman, dan kabari keluarga soal rencana perjalananmu.")}</p>
     </>
   );

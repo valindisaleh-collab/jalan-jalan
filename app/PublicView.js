@@ -108,7 +108,7 @@ function EventList({ events, q }) {
     <>
       {upcoming.length ? (
         <div className="event-list">{upcoming.map((e) => <EventCard key={e.id} e={e} />)}</div>
-      ) : <p className="empty">{t("Belum ada travel fair yang akan datang. Pantau terus ya!")}</p>}
+      ) : <p className="empty">{t("Belum ada travel fair yang akan datang. Nanti aku update di sini.")}</p>}
       {past.length > 0 && (
         <>
           <button className="past-toggle" onClick={() => setShowPast(!showPast)}>
@@ -423,19 +423,18 @@ function DestBrowser({ items, nav, setNav, q, by, name }) {
 
 function ProductCard({ p }) {
   const t = useT();
-  const color = SHOP_COLORS[p.shop] || SHOP_COLORS.Lainnya;
   return (
     <a className="prod" href={p.url} target="_blank" rel="nofollow sponsored noopener" data-track="klik_affiliate" data-label={p.title}>
       <div className="prod-img">
-        {p.image ? <img src={p.image} alt="" loading="lazy" onError={hide} /> : <div className="noimg">🧳</div>}
-        <span className="shop-badge" style={{ background: color }}>{p.shop}</span>
+        {p.image ? <img src={p.image} alt="" loading="lazy" onError={hide} /> : <div className="noimg" aria-hidden />}
+        <span className="shop-badge">{p.shop}</span>
       </div>
       <div className="prod-body">
         <h4>{p.title}</h4>
         {p.note && <p className="note">“{p.note}”</p>}
         <div className="prod-foot">
           {p.price && <strong>{p.price}</strong>}
-          <span className="buy" style={{ background: color }}>{t("Beli di {s}", { s: p.shop === "Lainnya" ? t("Toko") : p.shop })}</span>
+          <span className="buy">{t("Beli di {s}", { s: p.shop === "Lainnya" ? t("Toko") : p.shop })}</span>
         </div>
       </div>
     </a>

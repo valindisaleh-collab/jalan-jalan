@@ -34,7 +34,7 @@ export default function JoinView({ profile }) {
     <aside className="join-bonus">
       {profile.bonusImage ? <img src={profile.bonusImage} alt="" /> : (
         <div className="bonus-ticket" aria-hidden>
-          <small>{t("BONUS GRATIS")}</small>
+          <small>{t("Bonus gratis")}</small>
           <b>{bonusTitle}</b>
           <span>{t("dari {name}", { name: first })}</span>
         </div>
@@ -47,7 +47,7 @@ export default function JoinView({ profile }) {
     return (
       <div className="join-wrap">
         <div className="join-card join-done">
-          <p className="join-kicker">{t("Terima kasih, {name}!", { name: f.nama.split(" ")[0] })}</p>
+          <p className="join-kicker">{t("Terima kasih, {name}", { name: f.nama.split(" ")[0] })}</p>
           <h3>{t("Bonusmu sudah siap")}</h3>
           <p>{bonusDesc}</p>
           <a className="btn-solid" data-track="ambil_bonus" href={bonusLink} target={bonusLink.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{t("Ambil bonusnya")}</a>
