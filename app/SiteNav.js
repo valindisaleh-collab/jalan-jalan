@@ -31,6 +31,12 @@ export default function SiteNav({ tabs, tab, profile }) {
   useEffect(() => { setOpen(""); setSheet(false); }, [tab]);
   useEffect(() => { document.body.style.overflow = sheet ? "hidden" : ""; }, [sheet]);
 
+  // Di beranda langsung scroll halus ke bagian kontak; dari halaman lain pindah ke /#collab
+  const goCollab = (e) => {
+    const el = document.getElementById("collab");
+    setSheet(false);
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", "#collab"); }
+  };
   const groups = GROUPS.map((g) => ({ ...g, items: g.keys.map((k) => tabs.find((x) => x.key === k)).filter(Boolean) })).filter((g) => g.items.length);
   const item = (x) => (
     <Link key={x.key} href={`/${x.slug}`} className={"nav-item" + (tab === x.key ? " active" : "")} aria-current={tab === x.key ? "page" : undefined}>
@@ -68,6 +74,7 @@ export default function SiteNav({ tabs, tab, profile }) {
         </nav>
 
         <div className="sitebar-end">
+          <a href="/#collab" className="collab-btn" onClick={goCollab}>{t("Collab")}</a>
           <LangSwitch />
           <button type="button" className="menu-btn" aria-expanded={sheet} onClick={() => setSheet((s) => !s)}>
             {sheet ? t("Tutup") : t("Menu")}
@@ -80,6 +87,9 @@ export default function SiteNav({ tabs, tab, profile }) {
           <Link href="/" className={"nav-item home" + (tab === "home" ? " active" : "")}>
             <span className="nav-ic" aria-hidden>🏠</span><span><b>{t("Beranda")}</b></span>
           </Link>
+          <a href="/#collab" className="nav-item collab-item" onClick={goCollab}>
+            <span className="nav-ic" aria-hidden>🤝</span><span><b>{t("Collab")}</b><small>{t("Kerja sama, endorse, atau kontak lainnya")}</small></span>
+          </a>
           {groups.map((g) => (
             <div key={g.key} className="sheet-group">
               <p className="sheet-label">{t(g.label)}</p>

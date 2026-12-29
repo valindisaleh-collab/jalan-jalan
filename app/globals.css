@@ -874,3 +874,14 @@ html, body { overflow-x: clip; }
 .join-note { font-size: 13.5px; color: var(--muted) !important; margin-top: 8px !important; }
 @media (max-width: 860px) { .join-wrap { grid-template-columns: 1fr; } .join-bonus { position: static; order: -1; max-width: 320px; } .bonus-ticket { min-height: 180px; transform: none; } }
 @media (max-width: 560px) { .join-card { padding: 22px 18px 24px; border-radius: 20px; } .join-grid { grid-template-columns: 1fr; } .join-title { font-size: 25px; } }
+
+/* Tombol Collab di bar atas → bagian kontak paling bawah beranda */
+.collab-btn { font-weight: 800; font-size: 14px; padding: 9px 16px; border-radius: 999px; background: var(--accent-2); color: #fff; white-space: nowrap; transition: transform .15s, background .15s; }
+.collab-btn:hover { background: #a93b22; transform: translateY(-1px); }
+.anchor { display: block; position: relative; top: -90px; visibility: hidden; }
+.collab-item { margin-top: 8px; background: rgba(196,71,42,.08); }
+.collab-item b { color: var(--accent-2); }
+.nav-sheet .collab-item { display: flex; }
+@media (min-width: 961px) { .collab-item { display: none; } }
+@media (max-width: 480px) { .collab-btn { display: none; } }
+#collab { scroll-margin-top: 84px; }
