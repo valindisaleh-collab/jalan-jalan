@@ -1040,3 +1040,7 @@ html { background: #fff; }
   .fbar .subtabs { gap: 6px; }
   .fbar .fcount { margin-left: 4px; }
 }
+/* Band putih setelah section lain: tanpa padding atas tambahan */
+.band:not(.sand) { padding-top: 0; }
+.home-sec.band:not(.sand) { margin-top: 56px; }
+@media (max-width: 640px) { .home-sec.band:not(.sand) { margin-top: 40px; } }
