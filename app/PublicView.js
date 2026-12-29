@@ -47,36 +47,42 @@ function fmtRange(start, end, BLN) {
 // Hari ini di WIB, format YYYY-MM-DD
 const todayWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 
+const WEEKDAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
 function EventCard({ e, past }) {
   const t = useT();
   const BLN = t.months;
-  const [, m, d] = (e.start || "").split("-").map(Number);
+  const [y, m, d] = (e.start || "").split("-").map(Number);
   const ref = useRef(null);
   const where = [e.venue, e.city].filter(Boolean).join(", ");
   const maps = e.maps || (where ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}` : "");
   return (
     <article className={`event${past ? " past" : ""}${e.image ? " has-poster" : ""}`}>
+      <div className="event-cal" aria-hidden={!!e.start}>
+        {e.start ? (
+          <>
+            <span className="cal-m">{BLN[m - 1]} {y}</span>
+            <b className="cal-d">{d}{e.end && e.end !== e.start ? <small>–{Number(e.end.split("-")[2])}</small> : null}</b>
+            <span className="cal-w">{t(WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()])}</span>
+          </>
+        ) : <b className="cal-d">📅</b>}
+      </div>
+      <div className="event-body">
+        <h4>{e.name}</h4>
+        <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
+        {where && <p className="event-meta"><a className="event-loc" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {where}</a></p>}
+        {e.description && <p className="desc">{e.description}</p>}
+        <div className="event-actions">
+          {where && <a className="btn-solid" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {t("Buka di Maps")}</a>}
+          {e.image && <button type="button" className="btn-ghost" onClick={() => ref.current?.showModal()}>{t("Lihat poster")}</button>}
+          {e.link && <a className="btn-ghost" href={e.link} target="_blank" rel="noopener noreferrer">{t("Info lengkap →")}</a>}
+        </div>
+      </div>
       {e.image && (
         <button type="button" className="event-poster" onClick={() => ref.current?.showModal()} aria-label={t("Lihat poster")}>
           <img src={e.image} alt={t("Poster {name}", { name: e.name })} loading="lazy" />
         </button>
       )}
-      <div className="event-row">
-        <div className="event-date">
-          {e.start ? <><b>{d}</b><span>{BLN[m - 1]}</span></> : <span>📅</span>}
-        </div>
-        <div className="event-body">
-          <h4>{e.name}</h4>
-          <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
-          {where && <p className="event-meta"><a className="event-loc" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {where}</a></p>}
-          {e.description && <p className="desc">{e.description}</p>}
-          <div className="event-actions">
-            {where && <a className="btn-solid" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {t("Buka di Maps")}</a>}
-            {e.image && <button type="button" className="btn-ghost" onClick={() => ref.current?.showModal()}>{t("Lihat poster")}</button>}
-            {e.link && <a className="btn-ghost" href={e.link} target="_blank" rel="noopener noreferrer">{t("Info lengkap →")}</a>}
-          </div>
-        </div>
-      </div>
       {e.image && (
         <dialog ref={ref} className="vmodal pmodal" onClick={(ev) => ev.target === ref.current && ref.current.close()}>
           <div className="vmodal-in">
