@@ -839,3 +839,38 @@ html, body { overflow-x: clip; }
 @media (max-width: 960px) {
   .nav-sheet { position: absolute; top: 100%; left: 0; right: 0; bottom: auto; height: calc(100vh - 64px); height: calc(100dvh - 64px); overscroll-behavior: contain; }
 }
+
+/* Halaman Ikutan Berbagi (form ala Marie) */
+.join-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+.join-card { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 32px 32px 34px; }
+.join-title { font-family: "Fraunces", Georgia, serif; font-size: 30px; margin: 0 0 6px; }
+.join-sub { margin: 0 0 22px; color: var(--muted); font-size: 15px; }
+.join-card .step-title { margin: 22px 0 12px; font-size: 17px; }
+.join-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.join-grid .wide { grid-column: 1 / -1; }
+.join-card .field input, .join-card .field select, .join-card .field textarea { font: inherit; font-weight: 400; font-size: 15px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
+.join-card .field textarea { resize: vertical; min-height: 104px; }
+.join-card .field input:focus, .join-card .field select:focus, .join-card .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.join-box { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: #f6e3db; color: #4a3a35; font-size: 14.5px; line-height: 1.55; }
+.join-heads { margin: 4px 0 12px; padding: 12px 16px; border-radius: 14px; background: #e3eeec; color: #2f4a47; font-size: 13.5px; line-height: 1.5; }
+.join-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin: 0 0 18px; line-height: 1.45; cursor: pointer; }
+.join-check input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; }
+.join-err { margin: 0 0 12px; color: #b42318; font-size: 14px; font-weight: 600; }
+.join-card .btn-solid:disabled { opacity: .6; cursor: default; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.join-bonus { position: sticky; top: 90px; }
+.join-bonus img { width: 100%; border-radius: 18px; box-shadow: 0 18px 40px rgba(29,42,47,.16); }
+.bonus-ticket { position: relative; background: var(--ink); color: #fff; border-radius: 22px; padding: 28px 24px 30px; display: flex; flex-direction: column; gap: 10px; min-height: 260px; justify-content: flex-end; box-shadow: 0 18px 40px rgba(29,42,47,.18); transform: rotate(-2deg); }
+.bonus-ticket::before, .bonus-ticket::after { content: ""; position: absolute; top: 58px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); }
+.bonus-ticket::before { left: -11px; } .bonus-ticket::after { right: -11px; }
+.bonus-ticket small { position: absolute; top: 24px; left: 24px; color: #f4b39f; font-weight: 800; letter-spacing: .14em; font-size: 12px; }
+.bonus-ticket b { font-family: "Fraunces", Georgia, serif; font-size: 26px; line-height: 1.2; }
+.bonus-ticket span { color: rgba(255,255,255,.65); font-size: 14px; }
+.bonus-meta { text-align: center; color: var(--muted); font-size: 13.5px; font-weight: 600; margin: 18px 0 0; }
+.join-done { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.join-done h3 { font-family: "Fraunces", Georgia, serif; font-size: 30px; margin: 0; }
+.join-done p { margin: 0; color: #34444a; line-height: 1.55; }
+.join-kicker { color: var(--accent-2) !important; font-weight: 800; font-size: 14px; }
+.join-note { font-size: 13.5px; color: var(--muted) !important; margin-top: 8px !important; }
+@media (max-width: 860px) { .join-wrap { grid-template-columns: 1fr; } .join-bonus { position: static; order: -1; max-width: 320px; } .bonus-ticket { min-height: 180px; transform: none; } }
+@media (max-width: 560px) { .join-card { padding: 22px 18px 24px; border-radius: 20px; } .join-grid { grid-template-columns: 1fr; } .join-title { font-size: 25px; } }

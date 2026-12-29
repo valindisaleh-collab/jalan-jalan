@@ -6,6 +6,7 @@ import { SHOP_COLORS } from "@/lib/shops";
 import WorldMap from "./WorldMap";
 import Itinerary from "./Itinerary";
 import { TipsView, PoolView, MyMapView } from "./Community";
+import JoinView from "./Join";
 import { TABS } from "@/lib/tabs";
 import { useT } from "./Lang";
 import SiteNav from "./SiteNav";
@@ -589,7 +590,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
 
   const socials = ["instagram", "tiktok", "youtube"].filter((k) => profile[k]);
   const current = TABS.find((t) => t.key === tab);
-  const tabs = TABS.filter((t) => (t.key !== "events" || events.length) && (t.key !== "edu" || edu.length) && (t.key !== "itinerary" || trips.length) && (t.key !== "tips" || tips.length || profile.formTips) && (t.key !== "pool" || pool.length || profile.formTrip));
+  const tabs = TABS.filter((t) => (t.key !== "events" || events.length) && (t.key !== "edu" || edu.length) && (t.key !== "itinerary" || trips.length) && (t.key !== "tips" || tips.length || profile.formTips) && (t.key !== "pool" || pool.length || profile.formTrip) && (t.key !== "join" || data.joinReady));
   const navTabs = tabs.filter((t) => !t.more);
 
   const pickPin = (p) => {
@@ -632,7 +633,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
           <section className="wrap content page">
             <Breadcrumb items={crumbs} />
             <div className="content-head">
-              <h2>{current.icon} {t(current.title, { by })} {tab !== "mymap" && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
+              <h2>{current.icon} {t(current.title, { by })} {tab !== "mymap" && tab !== "join" && <span className="count">{count[tab]} {t(unit[tab] || "kota")}</span>}</h2>
             </div>
             {current.intro && <p className="page-intro">{t(current.intro, { by })}</p>}
             {!current.noSearch && <label className="search">
@@ -663,6 +664,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
             {tab === "tips" && <TipsView tips={tips} q={q} formLink={profile.formTips} />}
             {tab === "pool" && <PoolView pool={pool} q={q} formLink={profile.formTrip} />}
             {tab === "mymap" && world && <MyMapView world={world} />}
+            {tab === "join" && <JoinView profile={profile} />}
 
             {tab === "events" && <EventList events={events} q={q} />}
 

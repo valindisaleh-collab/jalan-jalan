@@ -7,7 +7,7 @@ import { useT, LangSwitch } from "./Lang";
 export const GROUPS = [
   { key: "jelajah", label: "Makan & Jalan", keys: ["visited", "recommended", "itinerary"] },
   { key: "barang", label: "Barang", keys: ["products"] },
-  { key: "komunitas", label: "Buat Kamu", keys: ["tips", "pool", "mymap"] },
+  { key: "komunitas", label: "Buat Kamu", keys: ["tips", "pool", "mymap", "join"] },
   { key: "info", label: "Info Lain", keys: ["events", "edu"] },
 ];
 
