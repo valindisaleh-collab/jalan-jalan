@@ -1024,3 +1024,7 @@ html { background: #fff; }
   .fsel select { min-width: 0; width: 100%; }
   .fcount { margin-left: 0; padding-bottom: 0; }
 }
+/* Band putih (tanpa latar) tidak perlu jarak ekstra ke section berikutnya */
+.band:not(.sand) { padding-bottom: 0; }
+.band:not(.sand) + .home-sec:not(.band) { margin-top: 56px; }
+@media (max-width: 640px) { .band:not(.sand) + .home-sec:not(.band) { margin-top: 40px; } }
