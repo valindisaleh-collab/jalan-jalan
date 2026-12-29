@@ -70,7 +70,11 @@ function EventCard({ e, past }) {
           <p className="event-meta">🗓️ {e.start ? fmtRange(e.start, e.end, BLN) : e.dateText || t("Tanggal menyusul")}</p>
           {where && <p className="event-meta"><a className="event-loc" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {where}</a></p>}
           {e.description && <p className="desc">{e.description}</p>}
-          {e.link && <a className="btn-link" href={e.link} target="_blank" rel="noopener noreferrer">{t("Info lengkap →")}</a>}
+          <div className="event-actions">
+            {where && <a className="btn-solid" href={maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {t("Buka di Maps")}</a>}
+            {e.image && <button type="button" className="btn-ghost" onClick={() => ref.current?.showModal()}>{t("Lihat poster")}</button>}
+            {e.link && <a className="btn-ghost" href={e.link} target="_blank" rel="noopener noreferrer">{t("Info lengkap →")}</a>}
+          </div>
         </div>
       </div>
       {e.image && (
