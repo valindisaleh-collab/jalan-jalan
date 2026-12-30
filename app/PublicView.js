@@ -959,7 +959,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
             {soon(tab) && <ComingSoon tab={current} />}
             {tab === "itinerary" && !soon(tab) && <Itinerary trips={trips} q={q} by={by} open={tripOpen} onOpen={openTrip} />}
 
-            {tab === "tips" && <TipsView tips={tips} q={q} formLink={profile.formTips} />}
+            {tab === "tips" && <TipsView tips={tips} q={q} />}
             {tab === "pool" && <PoolView pool={pool} q={q} formLink={profile.formTrip} />}
             {tab === "mymap" && world && <MyMapView world={world} />}
             {tab === "join" && <JoinView profile={profile} />}
