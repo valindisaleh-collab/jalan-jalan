@@ -474,10 +474,12 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
   const has = (k) => tabs.some((x) => x.key === k);
   // Acak tiap halaman dibuka (seed dari server, jadi server & browser sama), lalu ambil bergiliran per negara.
   const rnd = seeded(seed);
-  const pickPool = shuffle(all.length ? all : recommended, rnd).sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
+  // Foto besar tetap: tempat Must Visit paling atas di Sheet (yang ada fotonya). Yang kecil di kanan diacak.
+  const fixedLead = recommended.find((d) => d.image) || recommended[0] || all.find((d) => d.image) || all[0];
+  const pickPool = shuffle((all.length ? all : recommended).filter((d) => d !== fixedLead), rnd).sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
   const byCountry = [];
   for (const d of pickPool) { let g = byCountry.find((x) => x.c === d.country); if (!g) byCountry.push(g = { c: d.country, items: [] }); g.items.push(d); }
-  const picks = [];
+  const picks = fixedLead ? [fixedLead] : [];
   for (let i = 0; picks.length < 5 && byCountry.some((g) => g.items[i]); i++) for (const g of byCountry) if (g.items[i] && picks.length < 5) picks.push(g.items[i]);
   const [lead, ...rest] = picks;
   const trip = itinSoon ? null : trips.find((x) => x.free) || trips[0];
