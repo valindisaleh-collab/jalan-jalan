@@ -462,7 +462,12 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
   const t = useT();
   const en = t.lang === "en";
   const has = (k) => tabs.some((x) => x.key === k);
-  const picks = [...(recommended.length ? recommended : all)].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0)).slice(0, 5);
+  // Campur negara: ambil bergiliran satu per negara (yang ada foto duluan), jadi beranda nggak cuma satu negara.
+  const pickPool = [...(recommended.length ? recommended : all)].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
+  const byCountry = [];
+  for (const d of pickPool) { let g = byCountry.find((x) => x.c === d.country); if (!g) byCountry.push(g = { c: d.country, items: [] }); g.items.push(d); }
+  const picks = [];
+  for (let i = 0; picks.length < 5 && byCountry.some((g) => g.items[i]); i++) for (const g of byCountry) if (g.items[i] && picks.length < 5) picks.push(g.items[i]);
   const [lead, ...rest] = picks;
   const trip = itinSoon ? null : trips.find((x) => x.free) || trips[0];
   const prods = products.slice(0, 4);
