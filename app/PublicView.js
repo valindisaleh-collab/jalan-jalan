@@ -232,16 +232,27 @@ function CountryVideo({ links, country, name }) {
 function PlaceCard({ d, by, showWhere }) {
   const t = useT();
   const mref = useRef(null);
+  const dref = useRef(null);
+  const [detail, setDetail] = useState(false);
   const food = d.category === "kuliner";
+  const mapSrc = d.ll ? `https://www.google.com/maps?q=${d.ll[0]},${d.ll[1]}&z=16&output=embed` : `https://www.google.com/maps?q=${encodeURIComponent([d.name, d.city, t(d.country)].filter(Boolean).join(", "))}&output=embed`;
+  const tags = (
+    <span className="tags">
+      <span className={`kat ${d.category}`}>{t(food ? "🍜 Kuliner" : "📍 Wisata")}</span>
+      {d.recommended && <span className="kat trend">{t("★ Wajib Didatangi")}</span>}
+    </span>
+  );
+  const openDetail = (ev) => {
+    if (ev.target.closest("button, a, dialog")) return;
+    setDetail(true);
+    dref.current?.showModal();
+  };
   return (
-    <article className="place">
+    <article className="place clickable" onClick={openDetail} onKeyDown={(ev) => ev.key === "Enter" && ev.target === ev.currentTarget && openDetail(ev)} tabIndex={0} role="button" aria-label={t("Lihat detail {name}", { name: d.name })}>
       {d.image && <div className="place-img" style={{ backgroundImage: `url(${d.image})` }} />}
       <div className="place-body">
         <div className="place-top">
-          <span className="tags">
-            <span className={`kat ${d.category}`}>{t(food ? "🍜 Kuliner" : "📍 Wisata")}</span>
-            {d.recommended && <span className="kat trend">{t("★ Wajib Didatangi")}</span>}
-          </span>
+          {tags}
           {showWhere && <span className="where">{d.city}, {t(d.country)}</span>}
         </div>
         <h4>{d.name}</h4>
@@ -255,13 +266,28 @@ function PlaceCard({ d, by, showWhere }) {
         <dialog ref={mref} className="vmodal mmodal" onClick={(ev) => ev.target === mref.current && mref.current.close()}>
           <div className="vmodal-in">
             <button type="button" className="vmodal-x" onClick={() => mref.current.close()} aria-label={t("Tutup")}>×</button>
-            <iframe className="map-frame" src={d.ll ? `https://www.google.com/maps?q=${d.ll[0]},${d.ll[1]}&z=16&output=embed` : `https://www.google.com/maps?q=${encodeURIComponent([d.name, d.city, t(d.country)].filter(Boolean).join(", "))}&output=embed`} title={t("Peta {name}", { name: d.name })} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            <iframe className="map-frame" src={mapSrc} title={t("Peta {name}", { name: d.name })} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             <div className="vmodal-foot">
               <a href={d.maps} target="_blank" rel="noopener noreferrer">{t("Buka di aplikasi Google Maps")}</a>
             </div>
           </div>
         </dialog>
       )}
+      <dialog ref={dref} className="vmodal dmodal" onClick={(ev) => ev.target === dref.current && dref.current.close()} onClose={() => setDetail(false)}>
+        <div className="vmodal-in dmodal-in">
+          <button type="button" className="vmodal-x" onClick={() => dref.current.close()} aria-label={t("Tutup")}>×</button>
+          {d.image && <img className="dmodal-img" src={d.image} alt={d.name} />}
+          <div className="dmodal-body">
+            {tags}
+            <h3>{d.name}</h3>
+            <p className="where">{[d.city, t(d.country)].filter(Boolean).join(", ")}</p>
+            {d.description && <p className="desc">{d.description}</p>}
+            <Price v={d.price} />
+            {d.maps && detail && <iframe className="dmodal-map" src={mapSrc} title={t("Peta {name}", { name: d.name })} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
+            {d.maps && <a className="btn-maps" href={d.maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {t("Buka di aplikasi Google Maps")}</a>}
+          </div>
+        </div>
+      </dialog>
     </article>
   );
 }
