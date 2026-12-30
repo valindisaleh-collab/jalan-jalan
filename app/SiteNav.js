@@ -20,6 +20,7 @@ export default function SiteNav({ tabs, tab, profile }) {
   const [open, setOpen] = useState(""); // kelompok dropdown yang terbuka (desktop)
   const [sheet, setSheet] = useState(false); // panel menu (HP)
   const ref = useRef(null);
+  const [barH, setBarH] = useState(65);
 
   useEffect(() => {
     const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(""); };
@@ -29,7 +30,8 @@ export default function SiteNav({ tabs, tab, profile }) {
     return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
   }, []);
   useEffect(() => { setOpen(""); setSheet(false); }, [tab]);
-  useEffect(() => { document.body.style.overflow = sheet ? "hidden" : ""; }, [sheet]);
+  // Kunci scroll di <html> (bukan <body>), biar header sticky tetap di tempatnya walau sudah scroll ke bawah
+  useEffect(() => { document.documentElement.style.overflow = sheet ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [sheet]);
 
   // Di beranda langsung scroll halus ke bagian kontak; dari halaman lain pindah ke /#collab
   const goCollab = (e) => {
@@ -46,6 +48,7 @@ export default function SiteNav({ tabs, tab, profile }) {
   );
 
   return (
+    <>
     <header className="sitebar" ref={ref}>
       <div className="sitebar-in">
         <Link href="/" className="brand" aria-current={tab === "home" ? "page" : undefined}>
@@ -76,14 +79,16 @@ export default function SiteNav({ tabs, tab, profile }) {
         <div className="sitebar-end">
           <a href="/#collab" className="collab-btn" onClick={goCollab} data-track="klik_collab">{t("Collab")}</a>
           <LangSwitch />
-          <button type="button" className="menu-btn" aria-expanded={sheet} onClick={() => setSheet((s) => !s)}>
+          <button type="button" className="menu-btn" aria-expanded={sheet} onClick={() => { if (ref.current) setBarH(Math.round(ref.current.getBoundingClientRect().bottom)); setSheet((s) => !s); }}>
             {sheet ? t("Tutup") : t("Menu")}
           </button>
         </div>
       </div>
 
+    </header>
+      {sheet && <div className="nav-backdrop" style={{ "--bar-h": barH + "px" }} onClick={() => setSheet(false)} aria-hidden />}
       {sheet && (
-        <div className="nav-sheet">
+        <div className="nav-sheet" style={{ "--bar-h": barH + "px" }} role="dialog" aria-label={t("Menu")}>
           <Link href="/" className={"nav-item home" + (tab === "home" ? " active" : "")}>
             <span className="nav-ic" aria-hidden>🏠</span><span><b>{t("Beranda")}</b></span>
           </Link>
@@ -98,6 +103,6 @@ export default function SiteNav({ tabs, tab, profile }) {
           ))}
         </div>
       )}
-    </header>
+    </>
   );
 }
