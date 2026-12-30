@@ -71,7 +71,7 @@ a.dest:hover { transform: translateY(-3px); }
 .prod-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .prod-img .noimg { position: absolute; inset: 0; display: grid; place-items: center; }
 .noimg { height: 100%; display: grid; place-items: center; font-size: 48px; }
-.shop-badge { position: absolute; top: 10px; left: 10px; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 999px; }
+.shop-badge { position: absolute; top: 10px; right: 10px; max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 999px; }
 .prod-body { padding: 12px 14px 14px; display: flex; flex-direction: column; flex: 1; }
 .prod-body h4 { margin: 0; font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
@@ -546,7 +546,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .shelf-img { position: relative; aspect-ratio: 1; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
 .shelf-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
 .shelf-item:hover .shelf-img img { transform: scale(1.04); }
-.shelf-shop { position: absolute; left: 8px; bottom: 8px; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; }
+.shelf-shop { position: absolute; right: 8px; top: 8px; max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; }
 .shelf-item span { line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .shelf-item:hover > span { text-decoration: underline; }
 
@@ -1173,3 +1173,5 @@ button.btn-maps { border: 0; cursor: pointer; font-family: inherit; line-height:
 .poster-open:hover .poster-zoom, .poster-open:focus-visible .poster-zoom { opacity: 1; }
 @media (hover: none) { .poster-zoom { opacity: 1; } }
 .poster-modal img { max-height: 78vh; }
+.shelf-buy { margin-top: 2px; display: block; text-align: center; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 999px; }
+.shelf-item:hover .shelf-buy { opacity: .88; }
