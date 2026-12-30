@@ -577,9 +577,10 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
   const heroTitle = (en && profile.heroTitleEn) || profile.heroTitle || t(DEFAULT_HERO);
   const heroText = (en && profile.heroTextEn) || profile.heroText || t(DEFAULT_HERO_TEXT);
   const heroRef = useRef(null);
-  const about = (en && (profile.aboutEn || profile.bioEn)) || profile.about || profile.bio;
+  // Tulisan Aldo sendiri (Tentang + bio) sengaja tidak diterjemahkan, tampil apa adanya di kedua bahasa.
+  const about = profile.about || profile.bio;
   const partner = (en && profile.partnerEn) || profile.partner || t(DEFAULT_PARTNER);
-  const bio = (en && profile.bioEn) || profile.bio;
+  const bio = profile.bio;
   const first = profile.name.split(" ")[0];
 
   // Video sampul jalan terus (muted, loop). Kalau pengunjung minta gerakan dikurangi, video berhenti di gambar pertama.

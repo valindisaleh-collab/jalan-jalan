@@ -1168,3 +1168,8 @@ button.btn-maps { border: 0; cursor: pointer; font-family: inherit; line-height:
 .dmodal-body .desc { margin: 0; line-height: 1.6; }
 .dmodal .dmodal-map { width: 100%; height: 260px; border: 0; border-radius: 12px; background: #eee; margin-top: 4px; }
 @media (max-width: 640px) { .dmodal-body { padding: 16px; } .dmodal-body h3 { font-size: 20px; } .dmodal .dmodal-map { height: 200px; } }
+.poster-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; position: relative; }
+.poster-zoom { position: absolute; right: 10px; bottom: 10px; background: rgba(22,22,22,.78); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; opacity: 0; transition: opacity .15s; }
+.poster-open:hover .poster-zoom, .poster-open:focus-visible .poster-zoom { opacity: 1; }
+@media (hover: none) { .poster-zoom { opacity: 1; } }
+.poster-modal img { max-height: 78vh; }

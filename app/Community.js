@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "./Lang";
+import { SITE_HOST, SITE_URL } from "@/lib/site";
 import usePanZoom from "./usePanZoom";
 
 function fmtRange(start, end, BLN) {
@@ -221,7 +222,7 @@ async function drawPoster({ svgEl, W, H, tr, name, visited, places, total, flags
   }
 
   g.textAlign = "center"; g.fillStyle = MUTED; g.font = `600 24px ${SANS}`;
-  g.fillText(tr("Bikin punyamu di {url}", { url: window.location.host + window.location.pathname }), S / 2, SH - 52);
+  g.fillText(tr("Bikin punyamu di {url}", { url: SITE_HOST + window.location.pathname }), S / 2, SH - 52);
   return cv;
 }
 
@@ -237,6 +238,7 @@ export function MyMapView({ world }) {
   const [loaded, setLoaded] = useState(false);
   const [shared, setShared] = useState(false);
   const [preview, setPreview] = useState("");
+  const zoomRef = useRef(null);
   const svgRef = useRef(null);
   const pz = usePanZoom(svgRef, W, H);
   const zk = pz.t.k, zoomedMap = zk > 1.01;
@@ -293,7 +295,7 @@ export function MyMapView({ world }) {
     const p = new URLSearchParams({ v: visited.map((c) => idx[c.id]).join(".") });
     if (name) p.set("n", name);
     if (places.length) p.set("p", places.map((x) => (x.done ? "+" : "") + x.n.replace(/\|/g, "/")).join("|"));
-    return `${window.location.origin}${window.location.pathname}#${p}`;
+    return `${SITE_URL}${window.location.pathname}#${p}`;
   };
   const [copied, setCopied] = useState(false);
   const copyLink = async () => {
@@ -421,8 +423,25 @@ export function MyMapView({ world }) {
           <p className="step-help">{tr("Ini gambar yang akan kamu dapat. Simpan buat story atau feed, atau salin link supaya temanmu bisa lihat.")}</p>
           <div className="mymap-out">
             <div className="poster-prev">
-              {preview ? <img src={preview} alt={tr("Pratinjau gambar peta")} /> : <p>{tr("Tandai negara atau tulis destinasi dulu, nanti gambarnya muncul di sini.")}</p>}
+              {preview ? (
+                <button type="button" className="poster-open" onClick={() => zoomRef.current?.showModal()} aria-label={tr("Lihat gambar lebih besar")}>
+                  <img src={preview} alt={tr("Pratinjau gambar peta")} />
+                  <span className="poster-zoom">{tr("Klik buat lihat besar")}</span>
+                </button>
+              ) : <p>{tr("Tandai negara atau tulis destinasi dulu, nanti gambarnya muncul di sini.")}</p>}
             </div>
+            {preview && (
+              <dialog ref={zoomRef} className="vmodal pmodal poster-modal" onClick={(ev) => ev.target === zoomRef.current && zoomRef.current.close()}>
+                <div className="vmodal-in">
+                  <button type="button" className="vmodal-x" onClick={() => zoomRef.current.close()} aria-label={tr("Tutup")}>×</button>
+                  <img src={preview} alt={tr("Pratinjau gambar peta")} />
+                  <div className="vmodal-foot">
+                    <button type="button" className="active" onClick={saveImage}>{tr("Simpan gambar")}</button>
+                    <button type="button" onClick={copyLink}>{tr(copied ? "Link disalin" : "Salin link")}</button>
+                  </div>
+                </div>
+              </dialog>
+            )}
             <div className="mymap-share">
               <label className="field">
                 <span>{tr("Nama kamu (buat judul gambar)")}</span>

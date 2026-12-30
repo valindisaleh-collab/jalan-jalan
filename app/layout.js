@@ -5,11 +5,14 @@ import { LangProvider } from "./Lang";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import Track from "./Track";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata() {
   const { profile } = await getData();
   const lang = await getLang();
   return {
+    metadataBase: new URL(SITE_URL),
+    alternates: { canonical: "./" },
     title: `${profile.siteName || profile.name} · ${lang === "en" ? "Food & Travel Journal" : "Jejak Makan & Jalan-jalan"}`,
     description: profile.bio,
     openGraph: { title: profile.name, description: profile.bio, images: profile.cover ? [profile.cover] : [] },
