@@ -626,7 +626,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
             {profile.email && <a href={`mailto:${profile.email}`} aria-label="email">{Icon.email}</a>}
           </div>
           <div className="intro-side">
-            <h2>{t("Jejak {name} sejauh ini", { name: first })}</h2>
+            <h2>{t("Jejakku sejauh ini", { name: first })}</h2>
             <p>{t("Angkanya nambah sendiri tiap ada tempat baru.")}</p>
             <dl className="intro-stats">
               <div><dd>{map.countryCount}</dd><dt>{t("negara")}</dt></div>
@@ -801,7 +801,7 @@ function ComingSoon({ tab }) {
     <div className="soon">
       <p className="soon-kicker">{t("Coming soon")}</p>
       <h3>{t("{label} lagi aku siapin", { label: t(tab.label) })}</h3>
-      <p>{t("Sabar ya, isinya lagi dirapihin biar beneran bisa kamu pakai. Sambil nunggu, lihat dulu tempat makan dan tempat seru yang udah aku datangi.")}</p>
+      <p>{t("Sabar ya, isinya lagi dirapihin biar langsung josjis pas dipakai. Sambil nunggu, lihat dulu tempat makan dan tempat seru yang udah aku datangi.")}</p>
       <Link className="btn-solid" href="/destinasi">{t("Lihat Destinasi & Kuliner")}</Link>
     </div>
   );
@@ -952,7 +952,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
                 {filteredProducts.length ? (
                   <div className="prod-grid">{filteredProducts.map((p) => <ProductCard key={p.id} p={p} />)}</div>
                 ) : <p className="empty">{q ? t("Produk “{q}” tidak ditemukan.", { q }) : t("Belum ada produk.")}</p>}
-                <p className="disclaimer">{t("Beberapa link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏")}</p>
+                <p className="disclaimer">{t("Link di atas adalah link affiliate. Aku dapat komisi kecil tanpa biaya tambahan buat kamu 🙏")}</p>
               </>
             )}
 
