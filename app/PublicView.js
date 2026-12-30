@@ -396,7 +396,6 @@ function Filters({ list, nav, setNav, shown }) {
   const { cat, must, price, sort, city } = nav;
   const set = (next) => setNav({ ...nav, ...next });
   const n = (c, m) => applyFilters(list, { city, price, cat: c, must: m }).length;
-  const cities = [...new Set(list.map((d) => d.city).filter(Boolean))];
   const active = cat || must || price || sort || city;
   const btn = (key, label, count, on, next) => (
     <button key={key} type="button" className={on ? "active" : ""} aria-pressed={!!on} onClick={() => set(next)}>
@@ -409,12 +408,6 @@ function Filters({ list, nav, setNav, shown }) {
         {btn("w", "📍 Destinasi Wisata", n("wisata", must), cat === "wisata", { cat: cat === "wisata" ? "" : "wisata" })}
         {btn("k", "🍜 Kuliner", n("kuliner", must), cat === "kuliner", { cat: cat === "kuliner" ? "" : "kuliner" })}
         {btn("m", "★ Wajib Didatangi", n(cat, true), !!must, { must: !must })}
-        {cities.length > 1 && (
-          <select className="fpill" aria-label={t("Kota")} value={city || ""} onChange={(e) => set({ city: e.target.value })}>
-            <option value="">{t("Semua kota")}</option>
-            {cities.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        )}
         <select className={`fpill${price ? " on" : ""}`} aria-label={t("Kisaran harga")} value={price || ""} onChange={(e) => set({ price: e.target.value })}>
           <option value="">{t("Semua harga")}</option>
           {PRICE_BUCKETS.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}
@@ -426,6 +419,29 @@ function Filters({ list, nav, setNav, shown }) {
         {active && <button type="button" className="linkbtn" onClick={() => setNav({ country: nav.country })}>{t("Hapus filter")}</button>}
       </div>
     </div>
+  );
+}
+
+// Kota di satu negara: dibuat kelihatan jelas sebagai tab, bukan disembunyikan di dropdown
+function CityTabs({ list, nav, setNav }) {
+  const t = useT();
+  const cities = groupBy(list, "city").filter(([c]) => c);
+  if (cities.length < 2) return null;
+  const go = (c) => setNav({ ...nav, city: c });
+  return (
+    <nav className="city-tabs" aria-label={t("Kota")}>
+      <p className="city-tabs-label">{t("{n} kota di {c}", { n: cities.length, c: t(nav.country) })}</p>
+      <div className="city-tabs-row">
+        <button type="button" className={!nav.city ? "on" : ""} aria-pressed={!nav.city} onClick={() => go("")}>
+          {t("Semua kota")} <span>{list.length}</span>
+        </button>
+        {cities.map(([c, l]) => (
+          <button key={c} type="button" className={nav.city === c ? "on" : ""} aria-pressed={nav.city === c} onClick={() => go(c)}>
+            {c} <span>{l.length}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -468,11 +484,12 @@ function DestBrowser({ items, nav, setNav, q, by, name }) {
   return (
     <>
       <CountryVideo links={videos} country={country} name={name} />
+      <CityTabs list={inCountry} nav={nav} setNav={setNav} />
       <Filters list={inCountry} nav={nav} setNav={setNav} shown={list.length} />
       {!list.length ? none : grouped ? (
         groupBy(list, "city").map(([c, l]) => (
           <section key={c} className="city-group">
-            <h3>{c} <small>{t("{m} tempat", { m: l.length })}</small></h3>
+            <h3><span className="city-pin" aria-hidden>{Icon.pin}</span>{c} <small>{t("{m} tempat", { m: l.length })}</small></h3>
             <div className="place-grid">{l.map((d) => <PlaceCard key={d.id} d={d} by={by} />)}</div>
           </section>
         ))

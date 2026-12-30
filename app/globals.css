@@ -896,9 +896,22 @@ html, body { overflow-x: clip; }
 .filters { align-items: center; }
 .filters-label { font-size: 13px; color: var(--muted); font-weight: 600; }
 .subtabs.filters button { padding: 8px 12px; font-size: 13px; }
-.city-group { margin-bottom: 26px; }
-.city-group h3 { margin: 0 0 12px; font-family: "Inter Tight", system-ui, sans-serif; font-size: 22px; }
-.city-group h3 small { font-family: inherit; font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 6px; }
+.city-tabs { margin: 4px 0 20px; }
+.city-tabs-label { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.city-tabs-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.city-tabs-row::-webkit-scrollbar { display: none; }
+.city-tabs-row button { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 1px solid var(--ink); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.city-tabs-row button span { font-size: 13px; font-weight: 500; color: var(--muted); }
+.city-tabs-row button:hover { background: #f4f4f4; }
+.city-tabs-row button.on { background: var(--ink); color: #fff; }
+.city-tabs-row button.on span { color: rgba(255,255,255,.7); }
+.city-group { margin-bottom: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+.city-group:first-of-type { border-top: 0; padding-top: 4px; }
+.city-group h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-family: "Inter Tight", system-ui, sans-serif; font-size: 26px; font-weight: 600; }
+.city-group h3 .city-pin { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background: var(--lime); color: var(--ink); }
+.city-group h3 .city-pin svg { width: 16px; height: 16px; }
+.city-group h3 small { font-family: inherit; font-size: 14px; color: var(--muted); font-weight: 500; }
+@media (max-width: 560px) { .city-tabs-row button { padding: 10px 16px; font-size: 15px; } .city-group h3 { font-size: 22px; } }
 .price { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); }
 .price b { color: var(--ink); font-size: 15px; }
 .lg.must { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 55%, transparent); }
