@@ -985,7 +985,7 @@ h1, h2, h3, h4 { letter-spacing: -.3px; }
 .lg.visited { background: var(--ink); }
 .lg.must { background: var(--ink); box-shadow: 0 0 0 3px var(--lime-strong); }
 .mpin.visited circle, .mpin.recommended circle { fill: var(--ink); }
-.mpin.both .halo { fill: var(--lime-strong); opacity: .9; }
+.mpin.both .halo { fill: var(--ink); opacity: .25; }
 .land path.visited { fill: var(--lime-strong); }
 .map-chips button::before { background: var(--lime-strong); }
 .map-ctrl button:disabled { color: #bdbdbd; }
@@ -1014,6 +1014,7 @@ h1, h2, h3, h4 { letter-spacing: -.3px; }
 @media (max-width: 760px) {
   .hero-v { height: 78vh; min-height: 420px; }
   .hero-v-in { justify-content: flex-end; padding-bottom: 48px; gap: 18px; }
+  .btn-lime.big { font-size: 15px; padding: 10px 20px; }
   .me { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; }
   .me-photo { order: -1; max-width: 220px; justify-self: start; }
   .me .intro-side { max-width: none; }
