@@ -450,7 +450,7 @@ function SecHead({ title, text, href, more, vars }) {
   return (
     <div className="sec-head">
       <div>
-        <h2>{t(title)}</h2>
+        <h2>{t(title, vars)}</h2>
         {text && <p>{t(text, vars)}</p>}
       </div>
       {href && <Link className="sec-more" href={href}>{t(more)}</Link>}
@@ -458,12 +458,23 @@ function SecHead({ title, text, href, more, vars }) {
   );
 }
 
-function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trips, products, tabs, count, socials, by, tips = [], pool = [] }) {
+function seeded(s) {
+  let a = s >>> 0 || 1;
+  return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+}
+function shuffle(list, rnd) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trips, products, tabs, count, socials, by, tips = [], pool = [], seed = 1 }) {
   const t = useT();
   const en = t.lang === "en";
   const has = (k) => tabs.some((x) => x.key === k);
-  // Campur negara: ambil bergiliran satu per negara (yang ada foto duluan), jadi beranda nggak cuma satu negara.
-  const pickPool = [...(recommended.length ? recommended : all)].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
+  // Acak tiap halaman dibuka (seed dari server, jadi server & browser sama), lalu ambil bergiliran per negara.
+  const rnd = seeded(seed);
+  const pickPool = shuffle(all.length ? all : recommended, rnd).sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
   const byCountry = [];
   for (const d of pickPool) { let g = byCountry.find((x) => x.c === d.country); if (!g) byCountry.push(g = { c: d.country, items: [] }); g.items.push(d); }
   const picks = [];
@@ -549,7 +560,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
 
       {lead && (
         <section className="home-sec wrap reveal band">
-          <SecHead title="Wajib didatangi" text="Tempat makan dan tempat seru yang menurut {by} wajib kamu datangi." vars={{ by }} href={recommended.length ? "/destinasi?must=1" : "/destinasi"} more="Lihat semua" />
+          <SecHead title="Pilihan {by}" text="Tempat makan dan tempat seru yang udah {by} datangi. Ganti-ganti tiap kamu buka halaman ini." vars={{ by }} href="/destinasi" more="Lihat semua" />
           <div className={`picks${rest.length ? "" : " solo"}`}>
             <Link className="pick-lead" href={`/destinasi?negara=${encodeURIComponent(lead.country)}&kota=${encodeURIComponent(lead.city)}`}>
               <div className="pick-img" style={{ backgroundImage: lead.image ? `url(${lead.image})` : undefined }} />
@@ -740,7 +751,7 @@ function Breadcrumb({ items }) {
   );
 }
 
-export default function PublicView({ data, map, world, page = "home", initialNav = {} }) {
+export default function PublicView({ data, map, world, page = "home", initialNav = {}, seed = 1 }) {
   const { profile, products, destinations } = data;
   const events = data.events || [];
   const edu = data.edu || [];
@@ -832,7 +843,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
       <SiteNav tabs={tabs} tab={tab} profile={profile} />
 
       {tab === "home" ? (
-        <HomeView profile={profile} map={map} pickPin={pickPin} recommended={recommended} all={destinations} itinSoon={soon("itinerary") && tabs.some((x) => x.key === "itinerary")} trips={trips} products={products} tabs={tabs} count={count} socials={socials} by={by} tips={tips} pool={pool} />
+        <HomeView profile={profile} map={map} pickPin={pickPin} recommended={recommended} all={destinations} itinSoon={soon("itinerary") && tabs.some((x) => x.key === "itinerary")} trips={trips} products={products} tabs={tabs} count={count} socials={socials} by={by} tips={tips} pool={pool} seed={seed} />
       ) : (
         <>
           <section className="wrap content page">
