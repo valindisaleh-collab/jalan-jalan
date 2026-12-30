@@ -845,7 +845,12 @@ html, body { overflow-x: clip; }
 
 /* Panel menu HP: di Safari, backdrop-filter bikin position:fixed ikut ukuran bar (jadi kepotong). Pakai absolute + tinggi layar. */
 @media (max-width: 960px) {
-  .nav-sheet { position: absolute; top: 100%; left: 0; right: 0; bottom: auto; height: calc(100vh - 64px); height: calc(100dvh - 64px); overscroll-behavior: contain; }
+  .nav-sheet { position: fixed; top: var(--bar-h, 65px); right: 0; left: auto; bottom: 0; width: min(84vw, 360px); height: auto; z-index: 70; overscroll-behavior: contain; border-left: 1px solid var(--line); box-shadow: -18px 0 40px rgba(22,22,22,.18); animation: sheetSlide .22s ease-out; }
+  .nav-backdrop { position: fixed; top: var(--bar-h, 65px); left: 0; right: 0; bottom: 0; z-index: 65; background: rgba(22,22,22,.38); animation: fadeIn .2s ease-out; }
+}
+@keyframes sheetSlide { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nav-sheet, .nav-backdrop { animation: none; }
 }
 
 /* Halaman Ikutan Berbagi (form ala Marie) */
