@@ -323,6 +323,12 @@ function priceBucket(s) {
   return (PRICE_BUCKETS.find(([k, , max], i) => i > 0 && v < max) || [])[0] || "";
 }
 
+// "< Rp 25.000" ikut menampilkan yang Gratis (gratis juga di bawah 25rb).
+function priceMatch(v, key) {
+  const b = priceBucket(v);
+  return b === key || (key === "lt25" && b === "gratis");
+}
+
 const SORTS = [
   ["", "Urutan dari Aldo"],
   ["murah", "Harga termurah"],
@@ -332,7 +338,7 @@ const SORTS = [
 
 function applyFilters(list, nav) {
   const { cat, must, price, sort, city } = nav;
-  const out = list.filter((d) => (!city || d.city === city) && (!cat || d.category === cat) && (!must || d.recommended) && (!price || priceBucket(d.price) === price));
+  const out = list.filter((d) => (!city || d.city === city) && (!cat || d.category === cat) && (!must || d.recommended) && (!price || priceMatch(d.price, price)));
   if (sort === "murah") out.sort((a, b) => priceLow(a.price) - priceLow(b.price));
   if (sort === "mahal") out.sort((a, b) => (priceLow(b.price) === Infinity ? -1 : priceLow(b.price)) - (priceLow(a.price) === Infinity ? -1 : priceLow(a.price)));
   if (sort === "az") out.sort((a, b) => a.name.localeCompare(b.name));
