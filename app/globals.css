@@ -1129,3 +1129,6 @@ html { background: #fff; }
 
 /* Must visit: judul tempat lebih kecil dari judul section */
 @media (max-width: 640px) { .pick-lead-body h3 { font-size: 20px; } }
+
+/* Label toko di beranda: satu gaya netral, sama dengan halaman Barang */
+.shelf-shop { background: #fff; color: var(--ink); border: 1px solid var(--line); }

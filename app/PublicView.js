@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SHOP_COLORS } from "@/lib/shops";
 import WorldMap from "./WorldMap";
 import Itinerary from "./Itinerary";
 import { TipsView, PoolView, MyMapView } from "./Community";
@@ -615,7 +614,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
               <a key={p.id} className="shelf-item" href={p.url} target="_blank" rel="nofollow sponsored noopener" data-track="klik_affiliate" data-label={p.title}>
                 <div className="shelf-img">
                   {p.image && <img src={p.image} alt="" loading="lazy" width="240" height="240" onError={hide} />}
-                  {p.shop && <span className="shelf-shop" style={{ background: SHOP_COLORS[p.shop] || SHOP_COLORS.Lainnya }}>{p.shop}</span>}
+                  {p.shop && <span className="shelf-shop">{p.shop}</span>}
                 </div>
                 <span>{p.title}</span>
                 {p.price && <b>{p.price}</b>}
