@@ -1132,3 +1132,6 @@ html { background: #fff; }
 
 /* Label toko di beranda: satu gaya netral, sama dengan halaman Barang */
 .shelf-shop { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+
+/* Label toko: hitam semua (beranda + halaman Barang), sama dengan tombol beli */
+.shelf-shop, .shop-badge { background: var(--ink); color: #fff; border: 0; }
