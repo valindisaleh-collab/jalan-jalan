@@ -229,11 +229,30 @@ function CountryVideo({ links, country, name }) {
   );
 }
 
+const slug = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const placeHref = (d) => `/destinasi?negara=${encodeURIComponent(d.country)}&kota=${encodeURIComponent(d.city)}&buka=${slug(d.name)}`;
+
 function PlaceCard({ d, by, showWhere }) {
   const t = useT();
   const mref = useRef(null);
   const dref = useRef(null);
+  const aref = useRef(null);
   const [detail, setDetail] = useState(false);
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("buka");
+    if (!want || want !== slug(d.name) || dref.current?.open) return;
+    aref.current?.scrollIntoView({ block: "center" });
+    setDetail(true);
+    dref.current?.showModal();
+  }, [d.name]);
+  const closeDetail = () => {
+    setDetail(false);
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("buka") === slug(d.name)) {
+      u.searchParams.delete("buka");
+      window.history.replaceState(window.history.state, "", u.pathname + u.search);
+    }
+  };
   const food = d.category === "kuliner";
   const mapSrc = d.ll ? `https://www.google.com/maps?q=${d.ll[0]},${d.ll[1]}&z=16&output=embed` : `https://www.google.com/maps?q=${encodeURIComponent([d.name, d.city, t(d.country)].filter(Boolean).join(", "))}&output=embed`;
   const tags = (
@@ -248,7 +267,7 @@ function PlaceCard({ d, by, showWhere }) {
     dref.current?.showModal();
   };
   return (
-    <article className="place clickable" onClick={openDetail} onKeyDown={(ev) => ev.key === "Enter" && ev.target === ev.currentTarget && openDetail(ev)} tabIndex={0} role="button" aria-label={t("Lihat detail {name}", { name: d.name })}>
+    <article ref={aref} className="place clickable" onClick={openDetail} onKeyDown={(ev) => ev.key === "Enter" && ev.target === ev.currentTarget && openDetail(ev)} tabIndex={0} role="button" aria-label={t("Lihat detail {name}", { name: d.name })}>
       {d.image && <div className="place-img" style={{ backgroundImage: `url(${d.image})` }} />}
       <div className="place-body">
         <div className="place-top">
@@ -273,7 +292,7 @@ function PlaceCard({ d, by, showWhere }) {
           </div>
         </dialog>
       )}
-      <dialog ref={dref} className="vmodal dmodal" onClick={(ev) => ev.target === dref.current && dref.current.close()} onClose={() => setDetail(false)}>
+      <dialog ref={dref} className="vmodal dmodal" onClick={(ev) => ev.target === dref.current && dref.current.close()} onClose={closeDetail}>
         <div className="vmodal-in dmodal-in">
           <button type="button" className="vmodal-x" onClick={() => dref.current.close()} aria-label={t("Tutup")}>×</button>
           {d.image && <img className="dmodal-img" src={d.image} alt={d.name} />}
@@ -608,7 +627,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
         <section className="home-sec wrap reveal band">
           <SecHead title="Pilihan {by}" text="Tempat makan dan tempat seru yang udah {by} datangi. Ganti-ganti tiap kamu buka halaman ini." vars={{ by }} href="/destinasi" more="Lihat semua" />
           <div className={`picks${rest.length ? "" : " solo"}`}>
-            <Link className="pick-lead" href={`/destinasi?negara=${encodeURIComponent(lead.country)}&kota=${encodeURIComponent(lead.city)}`}>
+            <Link className="pick-lead" href={placeHref(lead)}>
               <div className="pick-img" style={{ backgroundImage: lead.image ? `url(${lead.image})` : undefined }} />
               <div className="pick-lead-body">
                 <small>{t(lead.category === "kuliner" ? "Kuliner" : "Wisata")} · {[lead.city, lead.country].filter(Boolean).join(", ")}</small>
@@ -620,7 +639,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
               <ol className="pick-list">
                 {rest.map((d) => (
                   <li key={d.id}>
-                    <Link href={`/destinasi?negara=${encodeURIComponent(d.country)}&kota=${encodeURIComponent(d.city)}`}>
+                    <Link href={placeHref(d)}>
                       <span className="pick-thumb" style={{ backgroundImage: d.image ? `url(${d.image})` : undefined }} />
                       <span><b>{d.name}</b><small>{t(d.category === "kuliner" ? "Kuliner" : "Wisata")} · {d.city}</small></span>
                     </Link>
