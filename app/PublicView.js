@@ -802,7 +802,7 @@ function ComingSoon({ tab }) {
       <p className="soon-kicker">{t("Coming soon")}</p>
       <h3>{t("{label} lagi aku siapin", { label: t(tab.label) })}</h3>
       <p>{t("Sabar ya, isinya lagi dirapihin biar langsung josjis pas dipakai. Sambil nunggu, lihat dulu tempat makan dan tempat seru yang udah aku datangi.")}</p>
-      <Link className="btn-solid" href="/destinasi">{t("Lihat Destinasi & Kuliner")}</Link>
+      <Link className="btn-solid" href={`/destinasi?dari=${tab.slug}`}>{t("Lihat Destinasi & Kuliner")}</Link>
     </div>
   );
 }
@@ -833,7 +833,7 @@ function Breadcrumb({ items }) {
   );
 }
 
-export default function PublicView({ data, map, world, page = "home", initialNav = {}, seed = 1 }) {
+export default function PublicView({ data, map, world, page = "home", initialNav = {}, seed = 1, from = "" }) {
   const { profile, products, destinations } = data;
   const events = data.events || [];
   const edu = data.edu || [];
@@ -862,6 +862,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
     if (n.must) sp.set("must", "1");
     if (n.price) sp.set("harga", n.price);
     if (n.sort) sp.set("urut", n.sort);
+    if (from) sp.set("dari", from);
     const qs = sp.toString();
     window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
     if (n.country !== nav.country) window.scrollTo(0, 0);
@@ -869,7 +870,11 @@ export default function PublicView({ data, map, world, page = "home", initialNav
   const [tripOpen, setTripOpen] = useState(initialNav.trip || "");
   const openTrip = (slug) => {
     setTripOpen(slug);
-    window.history.replaceState(null, "", slug ? `?trip=${encodeURIComponent(slug)}` : window.location.pathname);
+    const sp = new URLSearchParams();
+    if (slug) sp.set("trip", slug);
+    if (from) sp.set("dari", from);
+    const qs = sp.toString();
+    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
     window.scrollTo(0, 0);
   };
 
@@ -904,10 +909,13 @@ export default function PublicView({ data, map, world, page = "home", initialNav
 
   // Isi breadcrumb untuk halaman selain beranda
   const crumbs = [{ label: t("Beranda"), href: "/" }];
+  // Breadcrumb ikut alur: kalau datang dari halaman lain lewat tombol di halaman itu (?dari=<slug>), halaman asalnya ikut tampil
+  const origin = current && from && from !== current.slug ? tabs.find((x) => x.slug === from) : null;
+  if (origin) crumbs.push({ label: t(origin.label), href: `/${origin.slug}` });
   if (current) {
     const destPage = tab === "places";
     const deeper = (destPage && nav.country) || (tab === "itinerary" && trips.some((x) => x.slug === tripOpen));
-    crumbs.push({ label: t(current.label), href: `/${current.slug}`, onClick: deeper ? () => (destPage ? setNav({}) : openTrip("")) : undefined });
+    crumbs.push({ label: t(current.label), href: `/${current.slug}${origin ? `?dari=${origin.slug}` : ""}`, onClick: deeper ? () => (destPage ? setNav({}) : openTrip("")) : undefined });
     if (destPage && nav.country) {
       crumbs.push({ label: t(nav.country), onClick: nav.city ? () => setNav({ ...nav, city: "" }) : undefined });
       if (nav.city) crumbs.push({ label: nav.city });
