@@ -231,6 +231,7 @@ function CountryVideo({ links, country, name }) {
 
 function PlaceCard({ d, by, showWhere }) {
   const t = useT();
+  const mref = useRef(null);
   const food = d.category === "kuliner";
   return (
     <article className="place">
@@ -247,9 +248,20 @@ function PlaceCard({ d, by, showWhere }) {
         {d.description && <p className="desc">{d.description}</p>}
         <Price v={d.price} />
         <div className="place-actions">
-          {d.maps && <a className="btn-maps" href={d.maps} target="_blank" rel="noopener noreferrer">{Icon.pin} {t("Buka di Maps")}</a>}
+          {d.maps && <button type="button" className="btn-maps" onClick={() => mref.current?.showModal()}>{Icon.pin} {t("Buka di Maps")}</button>}
         </div>
       </div>
+      {d.maps && (
+        <dialog ref={mref} className="vmodal mmodal" onClick={(ev) => ev.target === mref.current && mref.current.close()}>
+          <div className="vmodal-in">
+            <button type="button" className="vmodal-x" onClick={() => mref.current.close()} aria-label={t("Tutup")}>×</button>
+            <iframe className="map-frame" src={`https://www.google.com/maps?q=${encodeURIComponent([d.name, d.city, t(d.country)].filter(Boolean).join(", "))}&output=embed`} title={t("Peta {name}", { name: d.name })} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            <div className="vmodal-foot">
+              <a href={d.maps} target="_blank" rel="noopener noreferrer">{t("Buka di aplikasi Google Maps")}</a>
+            </div>
+          </div>
+        </dialog>
+      )}
     </article>
   );
 }
