@@ -715,6 +715,7 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
                   {p.category && <span className="shelf-shop">{p.category}</span>}
                 </div>
                 <span>{p.title}</span>
+                <b className="shelf-buy">{t("Beli sekarang")}</b>
               </a>
             ))}
           </div>
