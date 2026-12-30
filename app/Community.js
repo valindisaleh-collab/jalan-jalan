@@ -18,7 +18,7 @@ const todayWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 
 const TINTS = ["#e9ffbf", "#f5f5f5", "#f5f5f5", "#e9ffbf", "#f5f5f5", "#f5f5f5"];
 const tintOf = (s) => TINTS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length];
 
-export function TipsView({ tips, q, formLink }) {
+export function TipsView({ tips, q }) {
   const tr = useT();
   const regions = useMemo(() => {
     const m = new Map();
@@ -33,7 +33,7 @@ export function TipsView({ tips, q, formLink }) {
     <>
       <div className="howto">
         <p>{tr("Tips singkat dari orang yang udah pernah ke sana. Pilih negaranya, lalu baca tipsnya.")}</p>
-        {formLink && <a className="btn primary" href={formLink} target="_blank" rel="noopener noreferrer">{tr("Kirim tips kamu")}</a>}
+        <a className="btn-lime" href="/ikutan" data-track="klik_bagikan_tips">{tr("+ Bagikan tipsmu")}</a>
       </div>
       {regions.length > 1 && (
         <div className="chips" role="group" aria-label={tr("Pilih negara")}>
