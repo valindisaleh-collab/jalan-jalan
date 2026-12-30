@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "./Lang";
+import usePanZoom from "./usePanZoom";
 
 function fmtRange(start, end, BLN) {
   if (!start) return "";
@@ -118,9 +119,10 @@ const KEY = "peta-saya-v1";
 const YEAR = 2027;
 
 // Poster hasil Peta Saya (1080x1350, pas buat feed/story)
-async function drawPoster({ svgEl, W, H, tr, name, visited, places, total }) {
+async function drawPoster({ svgEl, W, H, tr, name, visited, places, total, flags = [] }) {
   try { await Promise.all([document.fonts.load("700 80px 'Inter Tight'"), document.fonts.load("800 30px 'Inter Tight'"), document.fonts.load("600 30px 'Inter Tight'")]); } catch {}
   const svg = svgEl.cloneNode(true);
+  svg.querySelectorAll("g").forEach((g) => g.removeAttribute("style"));
   svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   svg.setAttribute("width", W); svg.setAttribute("height", H);
   const st = document.createElementNS("http://www.w3.org/2000/svg", "style");
@@ -130,6 +132,10 @@ async function drawPoster({ svgEl, W, H, tr, name, visited, places, total }) {
   const im = new Image();
   await new Promise((r) => { im.onload = r; im.onerror = r; im.src = url; });
   URL.revokeObjectURL(url);
+  // Bendera negara yang sudah didatangi (file lokal, jadi aman digambar ke canvas)
+  const FMAX = 8;
+  const fl = flags.slice(0, FMAX);
+  const fimg = await Promise.all(fl.map((f) => new Promise((r) => { if (!f.iso) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = `/flags/${f.iso}.svg`; })));
 
   const S = 1080, SH = 1350, INK = "#161616", TEAL = "#161616", RUST = "#161616", BG = "#ffffff", MUTED = "#666666";
   const SERIF = "'Inter Tight', system-ui, sans-serif", SANS = "'Inter Tight', system-ui, sans-serif";
@@ -154,13 +160,19 @@ async function drawPoster({ svgEl, W, H, tr, name, visited, places, total }) {
 
   // Peta
   const done = places.filter((p) => p.done), want = places.filter((p) => !p.done);
-  const mx = 60, mw = S - 120, mh = Math.min(mw * (H / W), 520), my = 250;
+  const PMAX = fl.length ? 6 : 8;
+  const plist = [...want, ...done].slice(0, PMAX), prow = Math.ceil(plist.length / 2);
+  const frow = Math.ceil(fl.length / 4);
+  const flagH = fl.length ? 52 + frow * 56 : 0;
+  const tickH = places.length ? 96 + prow * 52 + 26 : 0;
+  const used = 250 + 40 + 30 + 150 + 30 + (flagH ? flagH + 30 : 0) + (tickH ? tickH + 30 : 0) + 90;
+  const mx = 60, mw = S - 120, mh = Math.max(200, Math.min(mw * (H / W), 520, SH - used)), my = 250;
   rr(mx, my, mw, mh + 40, 28); g.fillStyle = "#fff"; g.fill();
   const iw = Math.min(mw - 40, (mh) * (W / H));
   g.drawImage(im, mx + (mw - iw) / 2, my + 20, iw, iw * (H / W));
 
   // Angka dalam cap
-  let y = my + mh + 80;
+  let y = my + mh + 70;
   const stats = [[visited, tr("negara dikunjungi"), TEAL], [Math.round((visited / total) * 100) + "%", tr("dunia sudah dijelajah"), INK], [want.length, tr("destinasi impian"), RUST]];
   const bw = (S - 120 - 40) / 3;
   stats.forEach(([n, l, c], i) => {
@@ -170,11 +182,26 @@ async function drawPoster({ svgEl, W, H, tr, name, visited, places, total }) {
     g.textAlign = "center"; g.fillStyle = c; g.font = `700 58px ${SERIF}`; g.fillText(String(n), x + bw / 2, y + 78);
     g.font = `600 21px ${SANS}`; g.fillStyle = MUTED; g.fillText(fit(l, bw - 30), x + bw / 2, y + 114);
   });
-  y += 190;
+  y += 180;
+
+  // Bendera negara yang sudah didatangi
+  if (fl.length) {
+    g.textAlign = "left"; g.fillStyle = INK; g.font = `800 20px ${SANS}`; g.letterSpacing = "3px";
+    g.fillText(tr("SUDAH KE SINI"), 64, y + 22); g.letterSpacing = "0px";
+    if (flags.length > fl.length) { g.textAlign = "right"; g.fillStyle = MUTED; g.font = `600 20px ${SANS}`; g.fillText(tr("+{n} negara lagi", { n: flags.length - fl.length }), S - 64, y + 22); }
+    const cw3 = (S - 120 - 36) / 4;
+    fl.forEach((f, i) => {
+      const cx = 60 + (i % 4) * (cw3 + 12), cy = y + 40 + Math.floor(i / 4) * 56;
+      rr(cx, cy, cw3, 48, 14); g.fillStyle = "#f4f4f2"; g.fill();
+      if (fimg[i]) { g.save(); rr(cx + 12, cy + 9, 40, 30, 5); g.clip(); g.drawImage(fimg[i], cx + 12, cy + 9, 40, 30); g.restore(); rr(cx + 12, cy + 9, 40, 30, 5); g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 1; g.stroke(); }
+      g.textAlign = "left"; g.fillStyle = INK; g.font = `700 20px ${SANS}`; g.fillText(fit(f.n, cw3 - 70), cx + 60, cy + 31);
+    });
+    y += flagH + 30;
+  }
 
   // Tiket destinasi impian
   if (places.length) {
-    const list = [...want, ...done].slice(0, 8), rows = Math.ceil(list.length / 2);
+    const list = plist, rows = prow;
     const th = 96 + rows * 52 + 26, tx = 60, tw = S - 120;
     rr(tx, y, tw, th, 26); g.fillStyle = INK; g.fill();
     g.fillStyle = BG; [[tx, y + 64], [tx + tw, y + 64]].forEach(([cx, cy]) => { g.beginPath(); g.arc(cx, cy, 16, 0, Math.PI * 2); g.fill(); });
@@ -211,9 +238,10 @@ export function MyMapView({ world }) {
   const [shared, setShared] = useState(false);
   const [preview, setPreview] = useState("");
   const svgRef = useRef(null);
-  const scrollRef = useRef(null);
-  // Di HP peta dibuat 2x lebih lebar dan bisa digeser, mulai dari Asia
-  useEffect(() => { const el = scrollRef.current; if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.72; }, [loaded]);
+  const pz = usePanZoom(svgRef, W, H);
+  const zk = pz.t.k, zoomedMap = zk > 1.01;
+  // Di HP peta dunia terlalu kecil: mulai dengan zoom ke Asia
+  useEffect(() => { if (window.innerWidth <= 640) pz.apply({ k: 2.4, x: W / 2 - 2.4 * W * 0.74, y: H / 2 - 2.4 * H * 0.56 }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const idx = useMemo(() => Object.fromEntries(countries.map((c, i) => [c.id, i])), [countries]);
   const onlyVisited = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v === "v"));
@@ -272,7 +300,7 @@ export function MyMapView({ world }) {
     try { await navigator.clipboard.writeText(shareUrl()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(tr("Salin link ini:"), shareUrl()); }
   };
 
-  const poster = () => drawPoster({ svgEl: svgRef.current, W, H, tr, name, visited: visited.length, places, total: countries.length });
+  const poster = () => drawPoster({ svgEl: svgRef.current, W, H, tr, name, visited: visited.length, places, total: countries.length, flags: visited.map((c) => ({ n: cname(c), iso: c.iso })) });
   // Pratinjau gambar ikut berubah setiap ada perubahan
   useEffect(() => {
     if (!loaded || !hasAny || !svgRef.current) { setPreview(""); return; }
@@ -308,7 +336,7 @@ export function MyMapView({ world }) {
         {!shared && <h3 className="step-title"><span>1</span>{tr("Tandai negara yang sudah kamu datangi")}</h3>}
         {!shared && (
           <>
-            <p className="step-help"><span className="hint-desk">{tr("Klik negaranya di peta, atau cari namanya. Klik sekali lagi untuk batal.")}</span><span className="hint-touch">{tr("Ketuk negaranya di peta (geser peta ke kiri atau kanan), atau cari namanya. Ketuk lagi untuk batal.")}</span></p>
+            <p className="step-help"><span className="hint-desk">{tr("Klik negaranya di peta, atau cari namanya. Pakai tombol + / − atau geser buat lihat lebih dekat. Klik sekali lagi untuk batal.")}</span><span className="hint-touch">{tr("Ketuk negaranya di peta, atau cari namanya. Cubit atau pakai tombol + / − buat zoom. Ketuk lagi untuk batal.")}</span></p>
             <div className="mymap-tools">
               <label className="search small">
                 <input placeholder={tr("Cari negara…")} value={find} onChange={(e) => setFind(e.target.value)} aria-label={tr("Cari negara…")} />
@@ -325,21 +353,31 @@ export function MyMapView({ world }) {
             )}
           </>
         )}
-        <div className="map-card mymap-card" ref={scrollRef}>
-          <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Peta negara")}>
-            {countries.map((c) => (
-              <path key={c.id} d={c.d} className={marks[c.id] || ""} onClick={() => toggle(c.id)}>
-                <title>{cname(c)}</title>
-              </path>
-            ))}
+        <div className="map-card mymap-card">
+          <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Peta negara")} className={zoomedMap ? "zoomed" : ""}
+            onPointerDown={pz.onDown} onPointerMove={pz.onMove} onPointerUp={pz.onUp} onPointerCancel={pz.onUp}
+            onDoubleClick={(e) => { const [px, py] = pz.toSvg(e.clientX, e.clientY); pz.zoomAt(px, py, 2); }}>
+            <g style={{ transform: `translate(${pz.t.x}px, ${pz.t.y}px) scale(${zk})`}}>
+              {countries.map((c) => (
+                <path key={c.id} d={c.d} className={marks[c.id] || ""} onClick={() => { if (!pz.wasDrag()) toggle(c.id); }}>
+                  <title>{cname(c)}</title>
+                </path>
+              ))}
+            </g>
           </svg>
+          {pz.wheelHint && <div className="map-wheel-hint">{tr("Tahan Ctrl / ⌘ sambil scroll untuk zoom peta")}</div>}
+          <div className="map-ctrl">
+            <button type="button" aria-label={tr("Perbesar")} title={tr("Perbesar")} onClick={() => pz.zoomAt(W / 2, H / 2, 1.8)}>+</button>
+            <button type="button" aria-label={tr("Perkecil")} title={tr("Perkecil")} onClick={() => pz.zoomAt(W / 2, H / 2, 1 / 1.8)} disabled={!zoomedMap}>−</button>
+            <button type="button" aria-label={tr("Lihat seluruh dunia")} title={tr("Lihat seluruh dunia")} onClick={() => pz.animateTo({ k: 1, x: 0, y: 0 }, 0.12)} disabled={!zoomedMap}>🌏</button>
+          </div>
         </div>
         <div className="mymap-stats">
           <div><b>{visited.length}</b><span>{tr("negara dikunjungi · {p}% dunia", { p: pct })}</span></div>
           <div className="pl"><b>{want.length}</b><span>{tr("destinasi impian {y}", { y: YEAR })}</span></div>
         </div>
         {visited.length > 0 && (
-          <div className="mymap-lists"><p><b>{tr("Sudah:")}</b> {visited.map(cname).join(", ")}</p></div>
+          <div className="mymap-lists"><p><b>{tr("Sudah:")}</b></p><div className="flag-chips">{visited.map((c) => <span key={c.id}>{c.iso && <img src={`/flags/${c.iso}.svg`} alt="" width="24" height="18" loading="lazy" />}{cname(c)}</span>)}</div></div>
         )}
       </section>
 
