@@ -49,7 +49,7 @@ export default function SiteNav({ tabs, tab, profile }) {
     <header className="sitebar" ref={ref}>
       <div className="sitebar-in">
         <Link href="/" className="brand" aria-current={tab === "home" ? "page" : undefined}>
-          {profile.avatar && <img src={profile.avatar} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />}
+          <img src="/logo-jjj.svg" alt="" width="37" height="36" />
           <b>{profile.siteName || profile.name}</b>
         </Link>
 
