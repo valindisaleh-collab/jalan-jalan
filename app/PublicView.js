@@ -506,14 +506,13 @@ function ProductCard({ p }) {
     <a className="prod" href={p.url} target="_blank" rel="nofollow sponsored noopener" data-track="klik_affiliate" data-label={p.title}>
       <div className="prod-img">
         {p.image ? <img src={p.image} alt="" loading="lazy" onError={hide} /> : <div className="noimg" aria-hidden />}
-        <span className="shop-badge">{p.shop}</span>
+        {p.category && <span className="shop-badge">{p.category}</span>}
       </div>
       <div className="prod-body">
         <h4>{p.title}</h4>
-        {p.note && <p className="note">“{p.note}”</p>}
+        {p.note && <p className="note">{p.note}</p>}
         <div className="prod-foot">
-          {p.price && <strong>{p.price}</strong>}
-          <span className="buy">{t("Beli di {s}", { s: p.shop === "Lainnya" ? t("Toko") : p.shop })}</span>
+          <span className="buy">{t("Beli sekarang")}</span>
         </div>
       </div>
     </a>
@@ -713,10 +712,9 @@ function HomeView({ profile, map, pickPin, recommended, all = [], itinSoon, trip
               <a key={p.id} className="shelf-item" href={p.url} target="_blank" rel="nofollow sponsored noopener" data-track="klik_affiliate" data-label={p.title}>
                 <div className="shelf-img">
                   {p.image && <img src={p.image} alt="" loading="lazy" width="240" height="240" onError={hide} />}
-                  {p.shop && <span className="shelf-shop">{p.shop}</span>}
+                  {p.category && <span className="shelf-shop">{p.category}</span>}
                 </div>
                 <span>{p.title}</span>
-                {p.price && <b>{p.price}</b>}
               </a>
             ))}
           </div>
@@ -886,7 +884,7 @@ export default function PublicView({ data, map, world, page = "home", initialNav
   const eduCats = ["Semua", ...Array.from(new Set(edu.map((k) => k.category)))];
   const match = (text) => !q || text.toLowerCase().includes(q.trim().toLowerCase());
   const filteredProducts = products.filter(
-    (p) => (cat === "Semua" || p.category === cat) && match(`${p.title} ${p.category} ${p.shop} ${p.note}`)
+    (p) => (cat === "Semua" || p.category === cat) && match(`${p.title} ${p.category} ${p.note}`)
   );
   const filteredEdu = edu.filter(
     (k) => (eduCat === "Semua" || k.category === eduCat) && match(`${k.title} ${k.category} ${k.description}`)
