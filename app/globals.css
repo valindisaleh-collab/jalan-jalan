@@ -408,7 +408,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .chips button.active.w { background: var(--accent-2); border-color: var(--accent-2); }
 .mymap-card { padding: 8px; }
 .mymap-card svg { width: 100%; height: auto; display: block; }
-.mymap-card path { fill: #d9d9d9; stroke: #fff; stroke-width: .5; cursor: pointer; transition: fill .15s; }
+.mymap-card { position: relative; overflow: hidden; }
+.mymap-card path { vector-effect: non-scaling-stroke; fill: #d9d9d9; stroke: #fff; stroke-width: .5; cursor: pointer; transition: fill .15s; }
 .mymap-card path:hover { fill: #bdbdbd; }
 .mymap-card path.v { fill: var(--accent); }
 .mymap-card path.w { fill: var(--accent-2); }
@@ -418,6 +419,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .mymap-stats .w b { color: var(--accent-2); }
 .mymap-stats span { color: var(--muted); font-size: 13px; }
 .mymap-lists p { font-size: 14px; margin: 6px 0; }
+.flag-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.flag-chips span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; font-weight: 600; }
+.flag-chips img { width: 24px; height: 18px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
 .mymap-share { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-top: 16px; }
 .mymap-share .field { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; margin: 0; }
 .mymap-btns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -837,8 +841,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 }
 html, body { overflow-x: clip; }
 @media (max-width: 640px) {
-  .mymap-card { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-  .mymap-card svg { width: 220%; max-width: none; }
 }
 
 /* Panel menu HP: di Safari, backdrop-filter bikin position:fixed ikut ukuran bar (jadi kepotong). Pakai absolute + tinggi layar. */
