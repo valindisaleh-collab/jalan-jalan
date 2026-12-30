@@ -255,7 +255,7 @@ function PlaceCard({ d, by, showWhere }) {
         <dialog ref={mref} className="vmodal mmodal" onClick={(ev) => ev.target === mref.current && mref.current.close()}>
           <div className="vmodal-in">
             <button type="button" className="vmodal-x" onClick={() => mref.current.close()} aria-label={t("Tutup")}>×</button>
-            <iframe className="map-frame" src={`https://www.google.com/maps?q=${encodeURIComponent([d.name, d.city, t(d.country)].filter(Boolean).join(", "))}&output=embed`} title={t("Peta {name}", { name: d.name })} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            <iframe className="map-frame" src={d.ll ? `https://www.google.com/maps?q=${d.ll[0]},${d.ll[1]}&z=16&output=embed` : `https://www.google.com/maps?q=${encodeURIComponent([d.name, d.city, t(d.country)].filter(Boolean).join(", "))}&output=embed`} title={t("Peta {name}", { name: d.name })} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             <div className="vmodal-foot">
               <a href={d.maps} target="_blank" rel="noopener noreferrer">{t("Buka di aplikasi Google Maps")}</a>
             </div>

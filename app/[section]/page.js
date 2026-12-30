@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getData } from "@/lib/sheet";
 import { allCountries } from "@/lib/geo";
+import { locatePlaces } from "@/lib/locate";
 import PublicView from "../PublicView";
 import { TABS } from "@/lib/tabs";
 
@@ -26,6 +27,7 @@ export default async function Section({ params, searchParams }) {
   const initialNav = sp.negara
     ? { country: sp.negara, city: sp.kota, cat: sp.filter, must: sp.must === "1", price: sp.harga, sort: sp.urut }
     : sp.trip ? { trip: sp.trip } : sp.must === "1" ? { must: true } : {};
+  if (t.key === "places") data.destinations = await locatePlaces(data.destinations);
   const world = t.key === "mymap" ? allCountries() : null;
   return <PublicView data={data} map={{ countryCount: 0 }} world={world} page={t.key} initialNav={initialNav} />;
 }
