@@ -29,5 +29,5 @@ export default async function Section({ params, searchParams }) {
     : sp.trip ? { trip: sp.trip } : sp.must === "1" ? { must: true } : {};
   if (t.key === "places") data.destinations = await locatePlaces(data.destinations);
   const world = t.key === "mymap" ? allCountries() : null;
-  return <PublicView data={data} map={{ countryCount: 0 }} world={world} page={t.key} initialNav={initialNav} />;
+  return <PublicView data={data} map={{ countryCount: 0 }} world={world} page={t.key} initialNav={initialNav} from={typeof sp.dari === "string" ? sp.dari : ""} />;
 }

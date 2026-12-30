@@ -33,7 +33,7 @@ export function TipsView({ tips, q }) {
     <>
       <div className="howto">
         <p>{tr("Tips singkat dari orang yang udah pernah ke sana. Pilih negaranya, lalu baca tipsnya.")}</p>
-        <a className="btn-lime" href="/ikutan" data-track="klik_bagikan_tips">{tr("+ Bagikan tipsmu")}</a>
+        <a className="btn-lime" href="/ikutan?dari=tips" data-track="klik_bagikan_tips">{tr("+ Bagikan tipsmu")}</a>
       </div>
       {regions.length > 1 && (
         <div className="chips" role="group" aria-label={tr("Pilih negara")}>
